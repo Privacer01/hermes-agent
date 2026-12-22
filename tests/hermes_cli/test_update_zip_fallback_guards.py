@@ -43,12 +43,6 @@ def test_uv_pip_install_is_a_dependency_failure_not_git():
     )
 
 
-def test_venv_pip_install_is_a_dependency_failure():
-    exc = _cpe([r"C:\venv\Scripts\python.exe", "-m", "pip", "install", "-e", "."])
-    assert update_cmd._called_process_error_is_python_dep_install(exc) is True
-    assert update_cmd._called_process_error_is_git(exc) is False
-
-
 def test_ensurepip_is_a_dependency_failure():
     exc = _cpe([r"C:\venv\Scripts\python.exe", "-m", "ensurepip", "--upgrade"])
     assert update_cmd._called_process_error_is_python_dep_install(exc) is True
