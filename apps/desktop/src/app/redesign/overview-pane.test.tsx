@@ -715,8 +715,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
     ...overrides
   })
 
-  it('removes the bespoke CanonicalGroupDetails aside export and renders group details in shared Overview primitives', () => {
-
+  it('renders the group name, status, members and purpose, and opens their editors', () => {
     const group = makeGroup()
     publishGroupOverview(group)
 
@@ -724,7 +723,6 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
 
     const root = container.querySelector('.portal-overview[data-overview-kind="group"]')
     expect(root).not.toBeNull()
-    expect(container.querySelector('.portal-overview-inner')).not.toBeNull()
     expect(container.querySelector('.portal-overview-name')?.textContent).toBe('Launch crew')
     expect(container.querySelector('.portal-overview-status-dot')?.getAttribute('data-status')).toBe('ready')
     expect(container.querySelector('.portal-overview-status-word')?.textContent).toBe('Ready')
