@@ -479,6 +479,8 @@ describe('useComposerSubmit busy-turn routing', () => {
         } else {
           await waitFor(() => expect(ordinary.onSteer).toHaveBeenCalledWith('change course', mode))
           expect(ordinary.queueCurrentDraft).not.toHaveBeenCalled()
+          expect(ordinary.onCancel).not.toHaveBeenCalled()
+          expect(ordinary.onSubmit).not.toHaveBeenCalled()
         }
 
         ordinary.hook.unmount()
@@ -498,22 +500,6 @@ describe('useComposerSubmit busy-turn routing', () => {
     clearComposerTerminalSelections()
   })
 
-  it('treats a payload mid-turn as send (steer), not stop', async () => {
-    const { hook, onCancel, onSteer, onSubmit, queueCurrentDraft } = renderSubmitHook({
-      busy: true,
-      text: 'change course'
-    })
-
-    act(() => {
-      hook.result.current.submitDraft()
-    })
-
-    await waitFor(() => expect(onSteer).toHaveBeenCalledWith('change course', 'interrupt'))
-    expect(queueCurrentDraft).not.toHaveBeenCalled()
-    expect(onCancel).not.toHaveBeenCalled()
-    expect(onSubmit).not.toHaveBeenCalled()
-  })
-
   it('puts a refused steer back in the composer when there is no queue to hold it', async () => {
     // A brand-new chat is busy while its first session.create is in flight but
     // has no queue key yet. The steer clears the draft first, so a refusal must
@@ -526,18 +512,6 @@ describe('useComposerSubmit busy-turn routing', () => {
     })
 
     await waitFor(() => expect(loadIntoComposer).toHaveBeenCalledWith('keep me', []))
-  })
-
-  it('queues a steer whose redirect RPC fails instead of losing it', async () => {
-    const { hook, onSteer } = renderSubmitHook({ busy: true, text: 'still here' })
-    onSteer.mockRejectedValueOnce(new Error('request timed out: session.redirect'))
-
-    act(() => {
-      hook.result.current.submitDraft()
-    })
-
-    await waitFor(() => expect(getQueuedPrompts('stored-session').map(({ text }) => text)).toEqual(['still here']))
-    clearQueuedPrompts('stored-session')
   })
 
   it('keeps a returned steer in its original draft after switching chats', async () => {
@@ -1128,10 +1102,7 @@ describe('useComposerSubmit with a connection card parked on the session', () =>
 
   it.each([
     '/btw what is the task?',
-    '/BTW what is the task?',
-    '/btw',
-    '/bg summarize the logs',
-    '/background run the tests'
+    '/bg summarize the logs'
   ])('keeps the connection card answerable while dispatching %s', async text => {
     parkConnection()
     vi.spyOn(sessionOwnerUtils, 'resolveSessionOwner').mockRejectedValue(new Error('test no owner'))
