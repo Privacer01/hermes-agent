@@ -35,7 +35,7 @@ from agent.errors import EmptyStreamError
 from agent.chat_completion_local import _streams_llamacpp, stale_giveup
 from agent.chat_completion_headers import _chat_completion_capturing_headers
 from agent.chat_completion_stream_monitor import StreamingWaitMonitor, StreamLifetimeExceeded
-from agent.transports.chat_completions import is_router_timeout_shim, router_timeout_shim_may_follow
+from agent.transports.chat_completions import _attr_or_model_extra, is_router_timeout_shim, router_timeout_shim_may_follow
 from agent.fast_mode import effective_request_overrides
 from agent.reasoning_effort import clamp_config_to_levels
 from agent.turn_context import substitute_api_content
@@ -55,7 +55,7 @@ from agent.reasoning_summaries import (append_streamed_reasoning_detail, redact_
     separate_glued_reasoning_blocks, streamed_reasoning_detail_text)
 from agent.local_prompt_progress import prompt_progress, with_prompt_progress
 from agent.repetition_guard import RunawayStreamWatch, is_repetition_dominated
-from agent.stream_single_writer import claim_stream_writer, stream_writer_is_current
+from agent.stream_single_writer import claim_stream_writer, stream_writer_is_current, stream_writer_superseded
 from agent.codex_persistent_turn import apply_codex_persistent_turn
 from agent.codex_responses_adapter import classify_responses_route, downgrade_persistent_reasoning_for_toolless_request
 from agent.stream_diag import api_timed_open, api_timing_mark, api_timing_owned_start, note_first_output, note_refusal
@@ -3049,9 +3049,7 @@ class _StreamingCall(StreamingWaitMonitor):
                     runaway = "reasoning"
                     break
             # Not live-displayed: the transport promotes a sole-payload refusal to content + content_filter.
-            delta_refusal = getattr(delta, "refusal", None)
-            if delta_refusal is None and isinstance(getattr(delta, "model_extra", None), dict):
-                delta_refusal = delta.model_extra.get("refusal")
+            delta_refusal = _attr_or_model_extra(delta, "refusal")
             if isinstance(delta_refusal, str) and delta_refusal:
                 refusal_parts.append(delta_refusal)
                 note_first_output(self.agent, "refusal")
@@ -3122,8 +3120,8 @@ class _StreamingCall(StreamingWaitMonitor):
         return self._replay_final_response(final_response)
 
     def _replay_final_response(self, final_response):
-        """Replay a completed chat-completions response's reasoning/content as deltas; a tool call is first output too."""
-        choices = final_response.choices
+        """Replay a completed chat response's reasoning/content as deltas; a tool call or refusal is first output too."""
+        choices = getattr(final_response, "choices", None)
         message = getattr(choices[0] if isinstance(choices, (list, tuple)) and choices else None, "message", None)
         if message is not None:
             reasoning_text = getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None)
@@ -3135,8 +3133,14 @@ class _StreamingCall(StreamingWaitMonitor):
             if isinstance(content, str) and content:
                 self._fire_first_delta()
                 self.agent._fire_stream_delta(content)  # not _emit_text: deltas_were_sent stays False here
-            if getattr(message, "tool_calls", None):  # after any text/reasoning: first stamp wins
-                note_first_output(self.agent, "tool")
+        if stream_writer_superseded(self.agent):  # a newer attempt owns the sink: fenced like the deltas above
+            return final_response
+        if getattr(message, "tool_calls", None):  # after any text/reasoning: first stamp wins
+            note_first_output(self.agent, "tool")
+        refusal = _attr_or_model_extra(message, "refusal")  # the stream's ``delta.refusal``
+        if isinstance(refusal, str) and refusal.strip():
+            note_first_output(self.agent, "refusal")
+        note_refusal(self.agent, response=final_response)  # a content_filter finish, as the stream's finish reason
         return final_response
 
     @staticmethod
@@ -3184,10 +3188,8 @@ class _StreamingCall(StreamingWaitMonitor):
     def _finish_chat_stream(self, stream, role, content_parts, reasoning_parts, tool_calls_acc, finish_reason,
         model_name, usage_obj, *, flush_pending, response_id=None, upstream_provider=None, reasoning_details=None,
         refusal_parts=None):
-        """Assemble the non-streaming-shaped response after the chunk loop. A
-        stream ending with no finish_reason is a drop, not a completion: return a
-        partial-stream stub so the loop fails fast instead of executing empty
-        args or stamping "stop"."""
+        """Assemble the non-streaming-shaped response after the chunk loop. No finish_reason is a drop, not a
+        completion: return a partial-stream stub so the loop fails fast, not running empty args or stamping "stop"."""
         full_content = "".join(content_parts) or None
         full_reasoning = "".join(reasoning_parts) or None
         if not full_reasoning and full_content:
@@ -3214,10 +3216,8 @@ class _StreamingCall(StreamingWaitMonitor):
                 role, full_content, full_reasoning, model_name, usage_obj, dropped_tool_names=_dropped_names or None,
                 clean_eof=True)
         if finish_reason is None and (content_parts or reasoning_parts) and not tool_calls_acc and usage_obj is None:
-            # Text-only (or reasoning-only) drop: otherwise the partial text is stamped "stop"
-            # and the next step is lost — for reasoning-only, the clean-stop promotion in
-            # finish_text_response would then surface a truncated thought as the answer.
-            # A usage object proves the provider finished (include_usage's final chunk).
+            # Text/reasoning-only drop: else the partial is stamped "stop" and the next step lost (reasoning-only:
+            # finish_text_response would surface a truncated thought). Usage proves a finish (include_usage chunk).
             logger.warning(
                 "Clean EOF, no finish_reason: server ended the stream (no transport exception) after delivering "
                 "text with no tool calls. The server or a proxy closed the stream cleanly.")
