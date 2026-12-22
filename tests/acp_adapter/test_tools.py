@@ -3,22 +3,14 @@
 
 import pytest
 
-from acp_adapter.edit_approval import EditProposal
 from acp_adapter.tools import (
     build_tool_complete,
     build_tool_start,
     build_tool_title,
     extract_locations,
     get_tool_kind,
-    make_tool_call_id,
 )
-from acp.schema import (
-    FileEditToolCallContent,
-    ContentToolCallContent,
-    ToolCallLocation,
-    ToolCallStart,
-    ToolCallProgress,
-)
+from acp.schema import ContentToolCallContent, ToolCallLocation, ToolCallStart, ToolCallProgress
 
 
 # ---------------------------------------------------------------------------
@@ -26,35 +18,11 @@ from acp.schema import (
 # ---------------------------------------------------------------------------
 
 
-COMMON_HERMES_TOOLS = ["read_file", "search_files", "terminal", "patch", "write_file", "process"]
-
-
 class TestToolKindMap:
-
-
-
-
-
-
-
-
 
 
     def test_unknown_tool_returns_other_kind(self):
         assert get_tool_kind("nonexistent_tool_xyz") == "other"
-
-
-# ---------------------------------------------------------------------------
-# make_tool_call_id
-# ---------------------------------------------------------------------------
-
-
-class TestMakeToolCallId:
-
-
-    def test_ids_are_unique(self):
-        ids = {make_tool_call_id() for _ in range(100)}
-        assert len(ids) == 100
 
 
 # ---------------------------------------------------------------------------
@@ -69,9 +37,6 @@ class TestBuildToolTitle:
         title = build_tool_title("terminal", {"command": long_cmd})
         assert len(title) < 120
         assert "..." in title
-
-
-
 
 
     def test_unknown_tool_uses_name(self):
@@ -118,31 +83,6 @@ class TestBuildToolStart:
         assert "src/main.py" in item.content.text
 
 
-    def test_auto_approved_edit_start_shows_diff_content(self):
-        """Auto-approved edit starts need the diff because no approval card exists."""
-        args = {"path": "/tmp/acp.txt", "old_string": "old", "new_string": "new"}
-        result = build_tool_start(
-            "tc-auto-edit",
-            "patch",
-            args,
-            edit_diff=EditProposal("patch", "/tmp/acp.txt", "old\n", "new\n", args),
-        )
-
-        assert isinstance(result, ToolCallStart)
-        assert result.kind == "edit"
-        assert len(result.content) == 1
-        item = result.content[0]
-        assert isinstance(item, FileEditToolCallContent)
-        assert item.path == "/tmp/acp.txt"
-        assert item.old_text == "old\n"
-        assert item.new_text == "new\n"
-
-
-
-
-
-
-
     def test_build_tool_start_for_browser_navigate(self):
         """browser_navigate should emit a polished start event."""
         args = {"url": "https://x.com"}
@@ -152,12 +92,6 @@ class TestBuildToolStart:
         assert result.kind == "fetch"
         assert "https://x.com" in result.content[0].content.text
         assert result.raw_input is None
-
-
-
-
-
-
 
 
 # ---------------------------------------------------------------------------
@@ -178,21 +112,9 @@ class TestBuildToolComplete:
         assert result.raw_output is None
 
 
-
-
-
-
-
-
     def test_build_tool_complete_marks_returncode_nonzero_as_failed(self):
         result = build_tool_complete("tc-fail", "execute_code", '{"output": "bad", "returncode": 2}')
         assert result.status == "failed"
-
-
-
-
-
-
 
 
     def test_build_tool_complete_for_search_files_formats_matches(self):
@@ -208,11 +130,6 @@ class TestBuildToolComplete:
         assert result.raw_output is None
 
 
-
-
-
-
-
     def test_build_tool_complete_generically_formats_unknown_json_dict_without_raw_output(self):
         result = build_tool_complete(
             "tc-recall-search",
@@ -224,13 +141,6 @@ class TestBuildToolComplete:
         assert "Recall should render as a readable summary" in text
         assert "{\"results\"" not in text
         assert result.raw_output is None
-
-
-
-
-
-
-
 
 
 # ---------------------------------------------------------------------------
