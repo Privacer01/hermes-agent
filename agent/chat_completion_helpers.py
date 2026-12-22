@@ -58,7 +58,7 @@ from agent.repetition_guard import RunawayStreamWatch, is_repetition_dominated
 from agent.stream_single_writer import claim_stream_writer, stream_writer_is_current, stream_writer_superseded
 from agent.codex_persistent_turn import apply_codex_persistent_turn
 from agent.codex_responses_adapter import classify_responses_route, downgrade_persistent_reasoning_for_toolless_request
-from agent.stream_diag import api_timed_open, api_timing_mark, api_timing_owned_start, note_first_output, note_refusal
+from agent.stream_diag import api_timed_open, api_timing_mark, api_timing_owned_start, note_first_output, note_refusal, note_replayed_tool
 from terminal_backends.lifecycle import is_persistent_env
 from utils import base_url_host_matches, base_url_hostname, env_float, env_int
 from session_rules.turns import _IMAGE_PART_TYPES
@@ -3135,8 +3135,7 @@ class _StreamingCall(StreamingWaitMonitor):
                 self.agent._fire_stream_delta(content)  # not _emit_text: deltas_were_sent stays False here
         if stream_writer_superseded(self.agent):  # a newer attempt owns the sink: fenced like the deltas above
             return final_response
-        if getattr(message, "tool_calls", None):  # after any text/reasoning: first stamp wins
-            note_first_output(self.agent, "tool")
+        note_replayed_tool(self.agent, getattr(message, "tool_calls", None))  # earlier text/reasoning wins
         refusal = _attr_or_model_extra(message, "refusal")  # the stream's ``delta.refusal``
         if isinstance(refusal, str) and refusal.strip():
             note_first_output(self.agent, "refusal")

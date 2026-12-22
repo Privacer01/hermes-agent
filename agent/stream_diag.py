@@ -261,6 +261,15 @@ _REFUSAL_STOPS = frozenset({"refusal", "content_filter", "content_filtered", "gu
 
 
 @_best_effort()
+def note_replayed_tool(agent: Any, calls: Any) -> None:
+    """Match ChatCompletionsTransport: a call without a function name is discarded."""
+    if isinstance(calls, (list, tuple)) and any(
+        getattr(getattr(call, "function", None), "name", None) is not None for call in calls
+    ):
+        note_first_output(agent, "tool")
+
+
+@_best_effort()
 def note_refusal(agent: Any, *, stop_reason: Any = None, response: Any = None) -> None:
     """Record a refusal as the attempt's first output (kind ``refusal``) when a wire reports one by
     stop reason, or by a normalized ``response`` whose first choice finished ``content_filter``; text

@@ -419,7 +419,14 @@ def test_replayed_refusal_reads_model_extra_and_ignores_malformed_payloads(caplo
     malformed = [ns(), ns(choices={"0": None}), ns(choices="content_filter"), ns(choices=[None]),
                  ns(choices=[ns(finish_reason="stop", message=ns(content=None, refusal={"reason": "x"}))]),
                  ns(choices=[ns(finish_reason="stop", message=ns(content=None, refusal="  "))])]
-    for response, kind in [(refusing, "refusal"), *((m, None) for m in malformed)]:
+    def replay(calls, reason="stop"):
+        return ns(choices=[ns(finish_reason=reason, message=ns(content=None, tool_calls=calls))])
+
+    malformed.extend([replay([None]), replay([ns(function=ns())]), replay(42)])
+    filtered = replay([None], "content_filter")
+    mixed = replay([None, ns(function=ns(name="todo"))])
+    for response, kind in [(refusing, "refusal"), (filtered, "refusal"), (mixed, "tool"),
+                           *((m, None) for m in malformed)]:
         agent = _Agent(session_id="s")
         timing = api_timing_start(agent)
         call = ns(agent=agent, _emit_reasoning=None, _fire_first_delta=None)
