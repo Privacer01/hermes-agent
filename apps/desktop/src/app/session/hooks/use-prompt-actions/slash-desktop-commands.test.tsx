@@ -506,7 +506,7 @@ describe('/save writes on the Electron side', () => {
   })
 })
 
-describe('/timestamps, /palette, /worktree, /statusbar', () => {
+describe('/timestamps, /palette', () => {
   it('/timestamps toggles the transcript timestamps locally (UI state, no gateway call)', async () => {
     const { $displayTimestamps } = await import('@/store/display-timestamps')
     $displayTimestamps.set(false)

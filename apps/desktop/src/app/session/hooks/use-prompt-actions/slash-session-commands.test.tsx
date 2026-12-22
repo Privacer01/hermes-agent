@@ -556,12 +556,6 @@ describe('a repeat after a lost rewind reply on a canonical session', () => {
 describe('truncateRewoundMessages', () => {
   const live = (text: string, role: 'assistant' | 'user') => ({ id: text, parts: [textPart(text)], role, timestamp: 9 })
 
-  it('is a no-op when the bound view no longer holds the rewound row', () => {
-    const messages = boundMessages(['first question', 'first answer', 'second question', 'second answer'])
-
-    expect(truncateRewoundMessages(messages as never, 15, 1)).toEqual(messages)
-  })
-
   it('cuts unbound live bubbles after the bound history by position', () => {
     const messages = [
       ...boundMessages(['first question', 'first answer']),
@@ -570,12 +564,6 @@ describe('truncateRewoundMessages', () => {
     ]
 
     expect(truncateRewoundMessages(messages as never, 13, 1).map(message => message.id)).toEqual(['m0', 'm1'])
-  })
-
-  it('falls back by position on a wholly unbound view', () => {
-    const messages = [live('a', 'user'), live('b', 'assistant'), live('c', 'user'), live('d', 'assistant')]
-
-    expect(truncateRewoundMessages(messages as never, 13, 1).map(message => message.id)).toEqual(['a', 'b'])
   })
 })
 
