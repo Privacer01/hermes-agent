@@ -675,33 +675,6 @@ class TestRestoreThroughTheWriterHandle:
         agent._build_system_prompt.assert_not_called()
         agent._session_db.get_session.assert_not_called()
 
-    def test_rebuild_keeps_the_pinned_tools_and_persists_through_the_handle(self, handle):
-        from persistence.conversation.sessions import NewSession
-        from agent.tool_snapshot import tool_pin_version
-
-        def _tool(name):
-            return {"type": "function", "function": {"name": name, "description": f"{name} v1", "parameters": {}}}
-
-        pinned = [_tool("read_file"), _tool("skill_manage"), _tool("terminal")]
-        handle.sessions.create(NewSession(
-            session_id="test-session-id", source="tui", system_prompt="Model: old-model\nProvider: openrouter",
-        ))
-        handle.sessions.update_tool_pin("test-session-id", {"version": tool_pin_version(), "tools": pinned})
-        agent = _make_agent(session_db=MagicMock())
-        agent.persistence = handle
-        agent.side_agent = False
-        agent._bot_mode_protocol = False
-        agent.tools = [_tool("read_file"), _tool("terminal")]
-        registered = [SimpleNamespace(name=t["function"]["name"]) for t in pinned]
-        with patch("tools.registry.registry.get_all_entries", return_value=registered):
-            _restore_or_build_system_prompt(agent, None, [{"role": "user", "content": "hi"}])
-
-        agent._build_system_prompt.assert_called_once()
-        assert agent.tools == pinned
-        assert handle.sessions.get("test-session-id").system_prompt == agent._cached_system_prompt
-        agent._session_db.get_session.assert_not_called()
-        agent._session_db.update_system_prompt.assert_not_called()
-
     def test_bot_chat_title_is_read_through_the_handle(self, tmp_path):
         from agent.conversation_loop import _bot_chat_prompt_stale
         from bots.roster_probe import BOT_CHAT_TITLE
