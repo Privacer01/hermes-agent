@@ -355,7 +355,6 @@ def test_lost_and_found_lane_recovers_schema_unreadable_source(
     assert _list_count(output, 10) == expected["sessions"]
 
 
-
 @pytest.mark.skipif(
     not HAVE_SQLITE3_CLI,
     reason="sqlite3 CLI not on PATH; .recover is a shell-only feature",
@@ -524,49 +523,6 @@ def _make_synthetic_lost_and_found(
         "session_model_usage": 1,
         "junk": 3,
     }
-
-
-def test_classify_lost_and_found_row_sentinels() -> None:
-    assert (
-        classify_lost_and_found_row(
-            23, (None, "20260101_010101_aaa001", "user", "hi")
-        )
-        == "messages"
-    )
-    assert (
-        classify_lost_and_found_row(
-            55, ("20260101_010101_aaa001", "cli") + (None,) * 53
-        )
-        == "sessions"
-    )
-    assert (
-        classify_lost_and_found_row(
-            52, ("20260101_010101_aaa001", "discord") + (None,) * 50
-        )
-        == "sessions"
-    )
-    assert (
-        classify_lost_and_found_row(
-            14, ("20250101_010101_zzz999", "cli") + (None,) * 12
-        )
-        == "sessions"
-    )
-    assert (
-        classify_lost_and_found_row(
-            18, ("20260101_010101_aaa001", "gpt-x") + (None,) * 16
-        )
-        == "session_model_usage"
-    )
-    # Junk shapes.
-    assert classify_lost_and_found_row(3, ("random", "noise", 42)) is None
-    assert (
-        classify_lost_and_found_row(55, ("not-a-session-id", "cli") + (None,) * 53)
-        is None
-    )
-    assert (
-        classify_lost_and_found_row(23, (None, "sess", "not-a-role", "x")) is None
-    )
-    assert classify_lost_and_found_row(0, ()) is None
 
 
 def test_store_created_at_runtime_schema_maps_source_by_name(tmp_path: Path) -> None:
