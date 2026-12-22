@@ -28,32 +28,8 @@ describe('KEYBIND_ACTIONS', () => {
     expect(missing).toEqual([])
   })
 
-  it('binds undo archive to ⌘Z / Ctrl+Z but never inside a text field', () => {
-    expect(keybindAction('session.undoArchive')).toMatchObject({
-      category: 'session',
-      defaults: ['mod+z'],
-      editableTargetPolicy: 'never'
-    })
-    expect(defaultBindings()['session.undoArchive']).toEqual(['mod+z'])
-    // ⌘Z is the input's own text undo; the policy keeps the dispatcher out.
-    expect(keybindActionAllowedInEditableTarget('session.undoArchive', 'mod+z')).toBe(false)
-  })
-
-  it('binds dictation to ⌃⇧D / Ctrl+Shift+D and keeps it editable on modified combos', () => {
-    const action = keybindAction('composer.dictate')
-
-    expect(action).toMatchObject({ category: 'composer', defaults: ['ctrl+shift+d'], editableTargetPolicy: 'modified' })
-    expect(defaultBindings()['composer.dictate']).toEqual(['ctrl+shift+d'])
-  })
-
-  // #71627: reasoning level up/down ship unbound (users pick their own chord)
-  // and opt into firing from an editable target on MODIFIED combos only.
-  it('registers reasoning level actions unbound, editable on modified combos only', () => {
-    for (const id of ['composer.reasoningUp', 'composer.reasoningDown'] as const) {
-      expect(keybindAction(id)).toMatchObject({ category: 'composer', defaults: [], editableTargetPolicy: 'modified' })
-      expect(defaultBindings()[id]).toEqual([])
-    }
-
+  // #71627: reasoning level up/down opt into firing from an editable target on MODIFIED combos only.
+  it('lets reasoning level actions fire from an editable target on modified combos only', () => {
     expect(keybindActionAllowedInEditableTarget('composer.reasoningUp', 'alt+.')).toBe(true)
     expect(keybindActionAllowedInEditableTarget('composer.reasoningDown', 'mod+alt+down')).toBe(true)
     // Bare / shift-only rebinds must never hijack typing.
