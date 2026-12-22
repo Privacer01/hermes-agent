@@ -19,6 +19,8 @@ test('hasValidBootstrapMarker rejects missing, wrong-schema, and too-short marke
   assert.equal(hasValidBootstrapMarker({ schemaVersion: 1, pinnedCommit: 'abc123' }, 1), false)
 })
 
+// #60721 (CLI install wrote no marker) and #72166 (repair deletes the marker): runtime
+// usability, not marker presence, decides the next boot.
 test('classifyActiveRuntime uses a healthy active runtime even when the bootstrap marker is missing', () => {
   assert.deepEqual(classifyActiveRuntime(null, 1, true), {
     hasValidMarker: false,
