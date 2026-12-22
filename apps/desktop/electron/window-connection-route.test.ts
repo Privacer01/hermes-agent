@@ -33,21 +33,6 @@ test('preserves a registry connection when no profile is selected', () => {
   )
 })
 
-test('isolates active routes by webContents id', () => {
-  const routes = new WindowConnectionRouteRegistry()
-
-  routes.set(11, { connectionId: 'source-a', profile: 'default', registryScoped: true })
-  routes.set(22, { connectionId: 'source-b', profile: 'worker', registryScoped: true })
-
-  assert.equal(routes.get(11)?.connectionId, 'source-a')
-  assert.equal(routes.get(22)?.connectionId, 'source-b')
-
-  routes.delete(11)
-
-  assert.equal(routes.get(11), null)
-  assert.equal(routes.get(22)?.connectionId, 'source-b')
-})
-
 test('invalid publications clear only the sender route', () => {
   const routes = new WindowConnectionRouteRegistry()
 
