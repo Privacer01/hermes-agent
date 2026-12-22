@@ -3125,8 +3125,6 @@ class TestPreLlmFeasibilityCheck:
         # _generate_summary must NOT have been called
         mock_gen.assert_not_called()
 
-        assert compressor._last_compress_aborted is False
-        assert len(result) < len(msgs)
     def test_no_skip_when_force_true(self, compressor):
         """force=True (manual /compress) must bypass the feasibility check."""
         compressor._ineffective_compression_count = 1

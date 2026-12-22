@@ -25,6 +25,7 @@ import pytest
 
 from agent.kanban_turn_recovery import (
     DEFAULT_MAX_RECOVERY_ATTEMPTS,
+    RECOVERY_DELAYS_SECONDS,
     build_recovery_nudge,
     kanban_task_id,
     kanban_turn_recovery_enabled,
