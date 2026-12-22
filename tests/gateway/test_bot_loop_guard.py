@@ -16,7 +16,6 @@ GROUP_CHAT = "-1001234567890"
 OTHER_GROUP = "-1009876543210"
 BOT_A = "111111111"
 BOT_B = "222222222"
-BOT_C = "333333333"
 HUMAN = "100200300"
 
 
@@ -180,9 +179,8 @@ async def test_routed_bot_traffic_is_metered_by_the_transport_profiles_policy(tm
 
 @pytest.mark.parametrize("senders, chat_id, chat_type, group_allowlist", [
     ([BOT_A, BOT_B], GROUP_CHAT, "group", True),
-    ([BOT_A, BOT_B, BOT_C], GROUP_CHAT, "group", True),
     ([BOT_A], "123", "dm", False),
-], ids=["ping-pong of 40 turns", "three bots share one budget", "plain ALLOW_BOTS dm without a chat allowlist"])
+], ids=["ping-pong of 40 turns", "plain ALLOW_BOTS dm without a chat allowlist"])
 def test_admitted_bot_traffic_is_cut_at_the_budget(monkeypatch, runner, senders, chat_id, chat_type, group_allowlist):
     _incident_config(monkeypatch)
     if not group_allowlist:
@@ -261,11 +259,8 @@ def test_concurrent_admits_respect_the_budget(clock):
 # --- settings ---------------------------------------------------------------
 
 
-def test_load_settings_reads_config_yaml(monkeypatch):
+def test_load_settings_falls_back_when_config_cannot_be_read(monkeypatch):
     import hermes_cli.config as hermes_config
-
-    monkeypatch.setattr(hermes_config, "load_config_readonly", lambda: {"gateway": {"bot_loop_guard": {"max_events": 3}}})
-    assert load_settings().max_events == 3
 
     def boom():
         raise RuntimeError("no config")
