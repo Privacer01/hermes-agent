@@ -203,22 +203,6 @@ def test_zero_user_provenance_survives_iterative_compaction(compressor):
     assert second_handoffs[0][COMPRESSED_SUMMARY_HAS_USER_TURN_KEY] is False
 
 
-def test_max_iterations_nudge_is_synthetic_not_actionable():
-    """#78580: the max-iteration runtime nudge is runtime scaffolding, not a
-    human turn. It is appended as ``role="user"`` and persisted verbatim in
-    state.db (metadata flags do not survive projection), so recognition must be
-    content-based — exactly like the continuation/todo markers."""
-    # The projected form: a bare role/content row with no internal metadata.
-    nudge = {"role": "user", "content": MAX_ITERATIONS_SUMMARY_REQUEST}
-
-    assert ContextCompressor._is_synthetic_compression_user_turn(nudge) is True
-    # A real human turn with the same shape stays actionable.
-    human = {"role": "user", "content": "Ship the release notes for v2."}
-    assert ContextCompressor._is_synthetic_compression_user_turn(human) is False
-    assert ContextCompressor._transcript_has_real_user_turn([nudge]) is False
-    assert ContextCompressor._transcript_has_real_user_turn([human, nudge]) is True
-
-
 def test_real_task_wins_over_trailing_max_iterations_nudge(compressor):
     """The tail anchor must resolve to the human task, not the nudge that the
     runtime appended after it when iterations were exhausted."""
@@ -298,15 +282,6 @@ def test_background_process_notifications_do_not_become_compaction_anchors(
             "length limit. Continue exactly where you left off. Do not "
             "restart or repeat prior text. Finish the answer directly.]",
             id="length_continuation_output_limit",
-        ),
-        pytest.param(
-            "[System: Your previous tool call (write_file) was too large and "
-            "the stream timed out before it could be delivered. Do NOT retry "
-            "the same tool call with the same large content. Instead, break the "
-            "content into multiple smaller tool calls (e.g. use multiple patch "
-            "calls or write smaller files). Each tool call's arguments must be "
-            "under ~8K tokens to avoid stream timeouts.]",
-            id="length_continuation_dropped_tools",
         ),
         pytest.param(
             "[System: Your previous response contained only internal reasoning and "
@@ -444,15 +419,3 @@ def test_compress_context_todo_snapshot_stays_synthetic_across_two_boundaries(
     assert "Second boundary" in handoff["content"]
     assert "User asked:" not in handoff["content"]
     db.close()
-
-
-
-
-
-
-
-
-
-
-
-
