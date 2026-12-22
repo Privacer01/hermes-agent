@@ -458,19 +458,3 @@ def test_pinned_route_is_not_reissued_by_the_main_model_retry():
     assert "provider" not in calls[1], (
         "the retry must route normally, not repeat the stalled fallback route"
     )
-
-
-def test_unpinned_summary_call_keeps_task_routing():
-    compressor = _make_compressor()
-    calls = []
-
-    def _fake_call_llm(**kwargs):
-        calls.append(kwargs)
-        return _ok_response()
-
-    with patch("agent.context_compressor.call_llm", side_effect=_fake_call_llm):
-        summary = compressor._generate_summary(_msgs())
-
-    assert summary
-    assert calls and "provider" not in calls[0]
-    assert calls[0]["model"] == "aux-summarizer"

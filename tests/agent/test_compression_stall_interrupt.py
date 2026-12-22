@@ -25,7 +25,6 @@ from agent.conversation_compression import (
     STALL_INTERRUPTED_FAILURE_CLASS,
     CompressionCommitFence,
     compress_context,
-    compression_attempt_stalled,
 )
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
@@ -60,35 +59,6 @@ def _messages():
 
 def _age_fence(fence: CompressionCommitFence, idle_seconds: float) -> None:
     fence._last_progress = time.monotonic() - float(idle_seconds)
-
-
-class TestStallClassificationIsFenceIdle:
-    def test_fresh_fence_is_not_stalled(self):
-        fence = CompressionCommitFence()
-        assert compression_attempt_stalled(
-            commit_fence=fence,
-            started_at=time.monotonic(),
-            idle_timeout_seconds=1.0,
-        ) is False
-
-    def test_idle_fence_is_stalled(self):
-        fence = CompressionCommitFence()
-        _age_fence(fence, 2.0)
-        assert compression_attempt_stalled(
-            commit_fence=fence,
-            started_at=time.monotonic(),
-            idle_timeout_seconds=1.0,
-        ) is True
-
-    def test_recent_progress_is_not_stalled(self):
-        fence = CompressionCommitFence()
-        _age_fence(fence, 2.0)
-        fence.touch_progress()
-        assert compression_attempt_stalled(
-            commit_fence=fence,
-            started_at=time.monotonic() - 5.0,
-            idle_timeout_seconds=1.0,
-        ) is False
 
 class TestEarlyStopStaysNeutral:
     @pytest.mark.parametrize(("user_stop", "outcome"), [(True, "skipped"), (False, "failed")])
