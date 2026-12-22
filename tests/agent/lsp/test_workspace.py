@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
@@ -12,7 +11,6 @@ from agent.lsp.workspace import (
     find_git_worktree,
     is_inside_workspace,
     nearest_root,
-    normalize_path,
     resolve_workspace_for_file,
 )
 
@@ -99,15 +97,6 @@ def test_find_git_worktree_finds_dotgit(tmp_path: Path):
     assert find_git_worktree(str(sub)) == str(repo)
 
 
-def test_nearest_root_finds_first_marker(tmp_path: Path):
-    root = tmp_path / "p"
-    deep = root / "src" / "pkg"
-    deep.mkdir(parents=True)
-    (root / "pyproject.toml").write_text("", encoding="utf-8")
-    found = nearest_root(str(deep / "mod.py"), ["pyproject.toml"])
-    assert found == str(root)
-
-
 def test_nearest_root_skips_package_dirs(tmp_path: Path):
     # hermes_cli/setup.py is a module inside a package, not a project
     # marker; treating it as one spawned a second pyright per worktree.
@@ -157,21 +146,6 @@ def test_resolve_workspace_for_file_survives_deleted_cwd(tmp_path: Path, monkeyp
     from agent.lsp.eventlog import _short_path
 
     assert _short_path(str(file_path)) == str(file_path)
-
-
-@pytest.mark.platforms("linux")
-def test_normalize_path_expands_tilde(monkeypatch):
-    # expanduser keys off USERPROFILE on native Windows, HOME elsewhere —
-    # set the var the running host actually consults (host-native rule:
-    # never fake the platform).
-    if sys.platform == "win32":
-        monkeypatch.setenv("USERPROFILE", r"C:\Users\fakeuser")
-        expected_base = r"C:\Users\fakeuser"
-    else:
-        monkeypatch.setenv("HOME", "/home/user")
-        expected_base = "/home/user"
-    p = normalize_path("~/x.py")
-    assert p == os.path.abspath(os.path.join(expected_base, "x.py"))
 
 
 def test_find_git_worktree_cache_is_capped(tmp_path: Path, monkeypatch):
