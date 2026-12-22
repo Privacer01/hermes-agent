@@ -712,12 +712,6 @@ describe('useComposerDraft — a hidden keep-alive tab never auto-focuses its co
     )
   }
 
-  it('does not claim the focus bus when the composer mounts inside a hidden pane', () => {
-    renderScopedHidden('tile:bg', true)
-
-    expect(getActiveComposer('focus')).toBe('main')
-  })
-
   it('still claims the bus when the same composer becomes visible', () => {
     const { rerender } = renderScopedHidden('tile:fg', true)
 

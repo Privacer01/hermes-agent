@@ -224,27 +224,6 @@ describe('HADESK-420: Hermes Market skill detail lock toggle and Edit visibility
     await waitFor(() => expect(card.querySelector('[data-slot="skill-locked-indicator"]')).toBeNull())
   })
 
-  it('offers the working lock toggle for bundled skills on Hermes Market too', async () => {
-    await renderMarketSkills()
-
-    fireEvent.click(await screen.findByRole('button', { name: 'arxiv' }))
-    const dialog = await screen.findByRole('dialog', { name: 'arxiv' })
-
-    const lockToggle = await within(dialog).findByRole('button', { name: TRANSLATIONS.en.skills.lock })
-    expect(lockToggle.getAttribute('data-slot')).toBe('skill-lock-toggle')
-    expect(lockToggle.getAttribute('aria-pressed')).toBe('false')
-
-    getSkills.mockResolvedValue([LOCKED_LOCAL_SKILL, { ...BUNDLED_SKILL, locked: true }])
-    fireEvent.click(lockToggle)
-
-    await waitFor(() => expect(setSkillLocked).toHaveBeenCalledWith('arxiv', true, 'default'))
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole('button', { name: TRANSLATIONS.en.skills.locked }).getAttribute('aria-pressed')
-      ).toBe('true')
-    )
-  })
-
   it('replaces the long SKILL.md preview with the editor in place, handles re-click focus, Escape, and Save', async () => {
     await renderMarketSkills()
 

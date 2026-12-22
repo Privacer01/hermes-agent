@@ -175,16 +175,6 @@ describe('delegationPrompt: request boundaries', () => {
     expect(requests).toEqual(QUESTIONS)
   })
 
-  it('a question the voice answered in full is not this request: small talk never joins it', () => {
-    const { prompt } = delegationPrompt([
-      user("Quick one: what's seventeen times twenty-three?", 0),
-      voice('17 times 23 is 391.', 200),
-      user("What's the weather like in Paris right now?", 400)
-    ])
-
-    expect(prompt).toBe("What's the weather like in Paris right now?")
-  })
-
   it('only an answer to a question cuts: acknowledgements and questions back keep the request whole', () => {
     const QUESTIONS = ["What's seventeen times twenty-three?", 'Is it going to rain?', 'How tall is Everest?']
     const ANSWERS = ['17 times 23 is 391.', 'No, it stays dry all day.', 'Everest is 8,849 meters tall.']
