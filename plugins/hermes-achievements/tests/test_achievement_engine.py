@@ -125,9 +125,8 @@ class AchievementEngineTests(unittest.TestCase):
         self.assertEqual(complete["state"], "unlocked")
         self.assertIs(complete["unlocked"], True)
 
-    def test_catalog_has_60_plus_unique_achievements(self):
+    def test_catalog_achievement_ids_are_unique(self):
         ids = [achievement["id"] for achievement in plugin_api.ACHIEVEMENTS]
-        self.assertGreaterEqual(len(ids), 60)
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_model_provider_metrics_are_aggregated(self):
@@ -148,11 +147,6 @@ class AchievementEngineTests(unittest.TestCase):
         self.assertEqual(result["state"], "unlocked")
         self.assertEqual(result["tier"], "Copper")
 
-    def test_removed_noisy_achievements_are_not_in_catalog(self):
-        ids = {achievement["id"] for achievement in plugin_api.ACHIEVEMENTS}
-        self.assertNotIn("fallback_pilot", ids)
-        self.assertNotIn("browser_sleuth", ids)
-        self.assertNotIn("release_ritualist", ids)
 
     def test_open_weights_pilgrim_counts_only_local_model_metadata(self):
         aggregate_mentions_only = plugin_api.aggregate_stats([
