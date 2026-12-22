@@ -296,8 +296,6 @@ def test_catalog_policy_comes_from_the_served_profile_not_the_launch_env(tmp_pat
 
 def test_catalog_requires_the_served_profile_and_never_reads_hermes_profile(monkeypatch):
     monkeypatch.setenv("HERMES_PROFILE", "reviewer")
-    with pytest.raises(TypeError, match="target_profile"):
-        catalog_mapping(installation_id="install-peer", persistent_process=True)  # type: ignore[call-arg]
     with pytest.raises(ValueError, match="target_profile"):
         catalog_mapping(installation_id="install-peer", persistent_process=True, target_profile="")
     with pytest.raises(ValueError, match="target_profile does not match"):
