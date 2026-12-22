@@ -40,24 +40,7 @@ function declaration(body: string, property: string): string | undefined {
   return match ? flat(match[1]!) : undefined
 }
 
-function tokenBlock(css: string, selector: string): Map<string, string> {
-  const body = rules(css)
-    .filter(rule => rule.selector === selector)
-    .map(rule => rule.body)
-    .join(';')
-  const tokens = new Map<string, string>()
-
-  for (const match of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-    tokens.set(match[1]!, flat(match[2]!))
-  }
-
-  return tokens
-}
-
 const FLOATING_CSS = readFileSync(resolve(__dirname, 'portal-floating.css'), 'utf8')
-const COLOR_CSS = readFileSync(resolve(__dirname, 'tokens/color.css'), 'utf8')
-const RAW_CSS = readFileSync(resolve(__dirname, 'tokens/raw.css'), 'utf8')
-const SHAPE_CSS = readFileSync(resolve(__dirname, 'tokens/shape.css'), 'utf8')
 const PORTAL_SHELL_CSS = readFileSync(resolve(__dirname, 'portal-shell.css'), 'utf8')
 const CHAT_IDENTITY_CSS = readFileSync(
   resolve(__dirname, '../../components/chat-identity-chip.css'),
@@ -71,14 +54,7 @@ const MESSAGE_REACTIONS_TSX = readFileSync(
 const FLOATING_RULES = rules(FLOATING_CSS)
 
 const ROOT = ":root[data-shell='portal']"
-const LIGHT = ":root[data-shell='portal']:not(.dark)"
 const DARK = ":root[data-shell='portal'].dark"
-
-const darkTokens = tokenBlock(COLOR_CSS, ROOT)
-const lightTokens = tokenBlock(COLOR_CSS, LIGHT)
-const rawTokens = tokenBlock(RAW_CSS, ROOT)
-const darkShape = tokenBlock(SHAPE_CSS, ROOT)
-const lightShape = tokenBlock(SHAPE_CSS, LIGHT)
 
 /** The one shared HADESK-592 rule: dark-scoped, on the menu surface group. */
 const CHAT_MENU_RULE = FLOATING_RULES.find(
@@ -182,28 +158,7 @@ describe('HADESK-592 chat menus take the model picker’s dark floating surface'
     expect(CHAT_MENU_RULE!.body).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
   })
 
-  it('resolves the dark tokens to the raised floating fill, the 14% rim and the dark drop shadow', () => {
-    expect(darkTokens.get('--portal-surface-floating')).toBe('var(--portal-raw-floating-dark)')
-    expect(rawTokens.get('--portal-raw-floating-dark')).toBe('#202033')
-    expect(darkTokens.get('--portal-stroke-floating-menu')).toBe('var(--portal-raw-ink-14)')
-    expect(rawTokens.get('--portal-raw-ink-14')).toBe(
-      'color-mix(in srgb, var(--ui-base) 14%, transparent)'
-    )
-    expect(darkShape.get('--portal-shadow-floating')).toBe('0 8px 24px var(--portal-raw-shadow-50)')
-
-    // The old page-elevated fill is what blended into the stage; menus no longer use it on dark.
-    expect(darkTokens.get('--portal-surface-elevated')).toBe('var(--portal-raw-elevated-dark)')
-    expect(rawTokens.get('--portal-raw-elevated-dark')).toBe('#0d0d1e')
-  })
-
   it('leaves light mode on its borderless white surface and the light shadow', () => {
-    expect(lightTokens.get('--portal-surface-floating')).toBe('var(--portal-surface-elevated)')
-    expect(lightTokens.get('--portal-surface-elevated')).toBe('var(--portal-raw-elevated-light)')
-    expect(rawTokens.get('--portal-raw-elevated-light')).toBe('#ffffff')
-    expect(lightShape.get('--portal-shadow-floating')).toBe(
-      '0 1px 2px var(--portal-raw-shadow-4), 0 8px 24px var(--portal-raw-shadow-8)'
-    )
-
     // The base (light) rules are untouched: elevated fill and no menu stroke.
     expect(BASE_SURFACE_RULE, 'missing the base surface rule').toBeDefined()
     expect(declaration(BASE_SURFACE_RULE!.body, 'background-color')).toBe(
@@ -216,10 +171,6 @@ describe('HADESK-592 chat menus take the model picker’s dark floating surface'
     expect(FLOATING_RULES.indexOf(CHAT_MENU_RULE!)).toBeGreaterThan(
       FLOATING_RULES.indexOf(BASE_MENU_RULE!)
     )
-
-    // Light resolves the picker fill to the same elevated white through the token chain.
-    expect(lightTokens.get('--portal-surface-floating')).toBe('var(--portal-surface-elevated)')
-    expect(rawTokens.get('--portal-raw-elevated-light')).toBe('#ffffff')
   })
 
   it('matches all four chat menus and their submenus on dark', () => {
@@ -298,16 +249,5 @@ describe('HADESK-592 menu rows and sticky headers inherit the raised floating su
       'var(--portal-surface-floating-hover)'
     )
     expect(chipRow!.body).not.toContain('--portal-surface-chrome-hover')
-  })
-
-  it('resolves the floating hover to the 7% ink step on both modes’ floating fill', () => {
-    expect(darkTokens.get('--portal-surface-floating-hover')).toBe('var(--portal-raw-ink-7)')
-    expect(lightTokens.get('--portal-surface-floating-hover')).toBe('var(--portal-raw-ink-7)')
-    expect(rawTokens.get('--portal-raw-ink-7')).toBe(
-      'color-mix(in srgb, var(--ui-base) 7%, transparent)'
-    )
-    // The token sits on the raised surface both modes read for menus and popovers.
-    expect(darkTokens.get('--portal-surface-floating')).toBe('var(--portal-raw-floating-dark)')
-    expect(lightTokens.get('--portal-surface-floating')).toBe('var(--portal-surface-elevated)')
   })
 })

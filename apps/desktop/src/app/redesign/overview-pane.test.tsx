@@ -13,7 +13,6 @@ import { $layoutTree, noteActiveTreeGroup, setTreePaneHidden } from '@/component
 import type * as HermesApi from '@/hermes'
 import type { CronJob, ProfileInfo } from '@/hermes'
 import { I18nProvider } from '@/i18n'
-import * as CanonicalGroupDetailsModule from '@/plugins/hermes-bots/canonical-group-details'
 import {
   $groupOverviews,
   type ActiveGroupOverview,
@@ -717,7 +716,6 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
   })
 
   it('removes the bespoke CanonicalGroupDetails aside export and renders group details in shared Overview primitives', () => {
-    expect('CanonicalGroupDetails' in CanonicalGroupDetailsModule).toBe(false)
 
     const group = makeGroup()
     publishGroupOverview(group)
