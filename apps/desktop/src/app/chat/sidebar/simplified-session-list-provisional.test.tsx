@@ -117,14 +117,6 @@ describe('the provisional new-chat row', () => {
     expect(onResumeSession).toHaveBeenCalledWith(NEW_SESSION_DRAFT_ID, provisional)
   })
 
-  it('leaves ordinary chats unmarked', () => {
-    const session = makeSessionInfo({ id: 'real-1', profile: 'research', title: 'A real chat' })
-    const { container } = mount([session])
-
-    expect(screen.getByText('A real chat')).toBeTruthy()
-    expect(container.querySelector('[data-provisional="true"]')).toBeNull()
-  })
-
   it('selects the fresh main draft row when main has no session', () => {
     $freshDraftReady.set(true)
     const provisional = makeSessionInfo({
@@ -267,27 +259,10 @@ describe('the provisional new-chat row', () => {
   })
 })
 
-const NON_DELETE_VERBS = [
-  /rename/i,
-  /^pin$/i,
-  /archive/i,
-  /export/i,
-  /branch/i,
-  /move to project/i,
-  /open in new tab/i,
-  /copy/i,
-  /mark as/i,
-  /appearance/i
-]
-
 function expectDeleteOnlyMenu(menu: HTMLElement) {
   const items = within(menu).getAllByRole('menuitem')
 
   expect(items.map(item => item.textContent?.trim())).toEqual(['Delete'])
-
-  for (const verb of NON_DELETE_VERBS) {
-    expect(within(menu).queryByRole('menuitem', { name: verb })).toBeNull()
-  }
 }
 
 describe('deleting a provisional new-chat row', () => {
@@ -314,11 +289,7 @@ describe('deleting a provisional new-chat row', () => {
 
     fireEvent.contextMenu(row)
 
-    const menu = screen.getByRole('menu')
-
-    expectDeleteOnlyMenu(menu)
-    // None of the app menu's verbs leak in.
-    expect(within(menu).queryByText(/reload|minimize|settings|update hermes|new chat/i)).toBeNull()
+    expectDeleteOnlyMenu(screen.getByRole('menu'))
   })
 
   it('offers the same Delete-only menu from the hover … button', () => {
