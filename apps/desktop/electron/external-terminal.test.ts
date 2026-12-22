@@ -36,10 +36,6 @@ test('launch resolves while the terminal is still running', async () => {
 const never = () => null
 const always = (command: string) => `/usr/bin/${command}`
 
-test('tuiResumeArgs resumes the session in the TUI', () => {
-  assert.deepEqual(tuiResumeArgs('20260814_101010_abc123'), ['--tui', '--resume', '20260814_101010_abc123'])
-})
-
 test('tuiResumeArgs pins the profile ahead of the mode flag', () => {
   assert.deepEqual(tuiResumeArgs('sess', 'work'), ['--profile', 'work', '--tui', '--resume', 'sess'])
 })

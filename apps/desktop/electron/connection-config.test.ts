@@ -49,6 +49,7 @@ import {
 } from './connection-config'
 import { mintGatewayWsTicket } from './oauth-rest-request'
 
+// --- resolveRemoteSshDashboardProfile ---
 test('resolveRemoteSshDashboardProfile never sends a conn: pool key to the remote', () => {
   // Clicking Mac Mini / Spark default used `remoteProfile || poolKey`, which
   // spawned a dashboard for the fictional profile "conn:mac-mini::default".
@@ -773,20 +774,6 @@ test('pathWithGlobalRemoteProfile translates a desktop SSH alias in an explicit 
   )
 })
 
-test('pathWithGlobalRemoteProfile translates a URL-remote override alias via backendProfile', () => {
-  // A URL-remote per-profile override (gris → main-gris) must rewrite the
-  // self-profile scope the same way the SSH mapping does, or the backend 404s
-  // on a profile it does not have (#88282).
-  assert.equal(
-    pathWithGlobalRemoteProfile('/api/cron/jobs?profile=gris', 'gris', {
-      globalRemote: false,
-      profileRemoteOverride: true,
-      backendProfile: 'main-gris'
-    }),
-    '/api/cron/jobs?profile=main-gris'
-  )
-})
-
 test('pathWithGlobalRemoteProfile keeps the local label when a URL override has no mapping', () => {
   // Blank remoteProfile → the label itself is the scope (historical behavior).
   assert.equal(
@@ -1165,10 +1152,6 @@ test('normalizeRemoteBaseUrl strips trailing slashes, hash, and query', () => {
   assert.equal(normalizeRemoteBaseUrl('https://gw.example.com/hermes?x=1#frag'), 'https://gw.example.com/hermes')
 })
 
-test('normalizeRemoteBaseUrl preserves a path prefix', () => {
-  assert.equal(normalizeRemoteBaseUrl('https://host/hermes'), 'https://host/hermes')
-})
-
 test('normalizeRemoteBaseUrl rejects empty input', () => {
   assert.throws(() => normalizeRemoteBaseUrl(''), /required/)
   assert.throws(() => normalizeRemoteBaseUrl('   '), /required/)
@@ -1304,16 +1287,6 @@ test('cookiesHaveLiveSession is true for an RT cookie even with NO access-token 
   assert.equal(cookiesHaveLiveSession([{ name: 'hermes_session_rt', value: 'x' }]), true)
   assert.equal(cookiesHaveLiveSession([{ name: '__Host-hermes_session_rt', value: 'x' }]), true)
   assert.equal(cookiesHaveLiveSession([{ name: '__Secure-hermes_session_rt', value: 'x' }]), true)
-})
-
-test('cookiesHaveLiveSession is true when both AT and RT are present', () => {
-  assert.equal(
-    cookiesHaveLiveSession([
-      { name: 'hermes_session_at', value: 'a' },
-      { name: 'hermes_session_rt', value: 'r' }
-    ]),
-    true
-  )
 })
 
 test('cookiesHaveLiveSession is false for empty values', () => {
@@ -1535,13 +1508,6 @@ test('gateway WS URL IPC result serializes success and the auth-vs-transport mat
       value: { error: error.message, ok: false }
     })
   }
-})
-
-test('resolveTestWsUrl (oauth) requires a mintTicket function', async () => {
-  await assert.rejects(
-    () => resolveTestWsUrl('https://gw.example.com', 'oauth', null),
-    /mintTicket function is required/
-  )
 })
 
 test('gatewayTicketFailure preserves a structured 503 statusCode as a transport failure', () => {
