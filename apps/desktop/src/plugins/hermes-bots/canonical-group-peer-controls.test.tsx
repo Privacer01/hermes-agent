@@ -22,13 +22,14 @@ vi.mock('@hermes/plugin-sdk', async importOriginal =>
 // The untyped frame is ws.py's dispatch-crash reply on the current gateway.
 const frame = (name: keyof typeof wire) => JSON.parse(wire[name])
 const binding = { connectionId: 'local', profile: 'default', roomId: 'linked' }
-// Every locale takes the same path; English and one CJK bundle prove the copy comes from the locale.
-const locales = ['en', 'ja'] as const
+const everyLocale = Object.keys(CANONICAL_GROUP_LOCALES) as (keyof typeof CANONICAL_GROUP_LOCALES)[]
+// The path is the same in every language: one translation proves the words come from the active bundle.
+const locales = ['en', 'de'] as const
 const originalDesktop = window.hermesDesktop
 
 const recoveryAdvice = {
   en: ['when its computer is answering', 'haven’t all confirmed they’ve stopped'],
-  ja: ['コンピューターが応答するようになったら', 'すべてのボットから停止の確認が取れたわけではありません']
+  de: ['sobald sein Computer antwortet', 'haben noch nicht alle bestätigt']
 }
 
 beforeEach(() => {
@@ -97,7 +98,7 @@ it.each(discardCases)('offers Discard $state and keeps the deferred turn on $ref
 
 const disbandCases = locales.flatMap(language => DISBAND_FAILURES.map(failure => ({ language, ...failure })))
 
-it.each(locales)('explains how to restore a missing member home before Disband (%s)', async language => {
+it.each(everyLocale)('explains how to restore a missing member home before Disband (%s)', async language => {
   for (const code of [4001, 5114]) {
     gateway(() => ({}), method => method === 'groups.disband' ? jsonRpcErrorFromFrame({ code,
       message: 'member_home_unknown', data: { reason: 'member_home_unknown' } }) : undefined)
@@ -148,7 +149,8 @@ it.each(disbandCases)('keeps the group chat and explains Disband $name ($languag
 })
 
 const stopAdvice = {
-  en: ['awaiting confirmation', 'Stop requested'], ja: ['確認待ち', '停止を要求しました']
+  en: ['awaiting confirmation', 'Stop requested'],
+  de: ['Bestätigung aussteht', 'Stopp angefordert']
 }
 
 it.each(locales.flatMap(language => (['stopZero', 'stopMixed'] as const).map(response => ({ language, response }))))(

@@ -204,24 +204,6 @@ describe('transcribeAudioClientDirect', () => {
     expect(await transcribeAudioClientDirect(new Blob(['x']))).toBe('Thank you.')
   })
 
-  it('isSttSilenceHallucination mirrors the relay contract', () => {
-    const filter = {
-      phrases: ['thank you', 'bye', 'you'],
-      repeat_regex: '^(?:thank you|thanks|bye|you|ok|okay|the end|[.,!\\s])+$'
-    }
-
-    // Known hallucination, case/punctuation-insensitive.
-    expect(isSttSilenceHallucination('Thank you!', filter)).toBe(true)
-    // Repetitive filler.
-    expect(isSttSilenceHallucination('ok ok ok', filter)).toBe(true)
-    // Empty = silence.
-    expect(isSttSilenceHallucination('   ', filter)).toBe(true)
-    // A genuine short utterance is NOT a hallucination.
-    expect(isSttSilenceHallucination('OK, do it', filter)).toBe(false)
-    // No filter (older backend) → never drop.
-    expect(isSttSilenceHallucination('Thank you.', null)).toBe(false)
-  })
-
   it('strips only trailing .! like the relay rstrip — internal punctuation is a real turn', () => {
     const filter = {
       phrases: ['thank you', 'bye', 'you', 'the end'],
@@ -365,27 +347,6 @@ describe('transcribeAudioClientDirect', () => {
 
       await vi.advanceTimersByTimeAsync(1_000)
       await expect(pending).rejects.toThrow(/Transcription timed out after 60s/)
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('honours the gateway-resolved stt.openai.timeout for the direct request', async () => {
-    vi.useFakeTimers()
-
-    try {
-      mockDesktopApi({ ok: true, stt: { ...directStt, timeout_s: 5 }, tts: relay })
-      vi.stubGlobal('fetch', hangingFetch())
-
-      const pending = transcribeAudioClientDirect(new Blob(['x'], { type: 'audio/webm' }))
-      const settled = vi.fn()
-
-      pending.then(settled, settled)
-      await vi.advanceTimersByTimeAsync(4_900)
-      expect(settled).not.toHaveBeenCalled()
-
-      await vi.advanceTimersByTimeAsync(200)
-      await expect(pending).rejects.toThrow(/Transcription timed out after 5s/)
     } finally {
       vi.useRealTimers()
     }

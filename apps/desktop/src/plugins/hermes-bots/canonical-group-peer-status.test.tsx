@@ -18,9 +18,7 @@ vi.mock('@hermes/plugin-sdk', async importOriginal =>
 vi.mock('./data', async importOriginal => ({ ...await importOriginal<typeof DataModule>(), cachedUnionRoster: () => union }))
 
 const binding = { connectionId: 'local', profile: 'default', roomId: 'linked' }
-// Every locale takes the same path; English and one CJK bundle prove the copy comes from the locale.
-const locales = ['en', 'ja'] as const
-const cases = locales.flatMap(language => (['offline', 'notJoined'] as const).map(state => ({ language, state, connection: 'absent' })))
+const cases: { language: keyof typeof CANONICAL_GROUP_LOCALES; state: 'offline' | 'notJoined'; connection: string }[] = (['en', 'de'] as const).flatMap(language => (['offline', 'notJoined'] as const).map(state => ({ language, state, connection: 'absent' })))
 cases.push(...['matching', 'another computer', 'unreachable', 'contradictory route'].map(connection => ({ language: 'en' as const, state: 'offline' as const, connection })))
 
 beforeEach(() => {
