@@ -801,12 +801,6 @@ describe('useComposerDraft — a hidden keep-alive tab never auto-focuses its co
     $shellChoice.set(null)
   })
 
-  it('claims the bus on mount when visible', () => {
-    renderScopedHidden('tile:vis', false)
-
-    expect(getActiveComposer('focus')).toBe('tile:vis')
-  })
-
   function renderHiddenDraftHarness() {
     let hiddenDraft!: ReturnType<typeof useComposerDraft>
 

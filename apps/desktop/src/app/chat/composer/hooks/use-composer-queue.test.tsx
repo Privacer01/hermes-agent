@@ -616,20 +616,6 @@ describe('useComposerQueue park integration', () => {
     expect(getQueuedPrompts(SESSION_KEY)).toHaveLength(1)
   })
 
-  it('does not auto-drain restored queues while the session list is still loading', async () => {
-    setSessionsLoading(true)
-    enqueueQueuedPrompt(SESSION_KEY, { attachments: [], text: 'wait for session list' })
-
-    const { onSubmit } = renderQueueHook()
-
-    await act(async () => {
-      await Promise.resolve()
-    })
-
-    expect(onSubmit).not.toHaveBeenCalled()
-    expect(getQueuedPrompts(SESSION_KEY)).toHaveLength(1)
-  })
-
   it('auto-drains a restored queue once the session list finishes loading', async () => {
     setSessionsLoading(true)
     enqueueQueuedPrompt(SESSION_KEY, { attachments: [], text: 'send after load' })

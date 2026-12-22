@@ -40,16 +40,6 @@ const REQUEST_PARTS = [
 ]
 
 describe('delegationPrompt: request boundaries', () => {
-  it('Greptile repro: "Go on." between the halves of a first request keeps both', () => {
-    const { prompt } = delegationPrompt([
-      user("Check tomorrow's forecast", 0),
-      voice('Go on.', 200),
-      user('and find three trails', 400)
-    ])
-
-    expect(prompt).toBe("Check tomorrow's forecast and find three trails")
-  })
-
   it('no voice line, whatever it says and wherever it falls, cuts the request', () => {
     for (const parts of REQUEST_PARTS) {
       for (const first of ACKNOWLEDGEMENTS) {

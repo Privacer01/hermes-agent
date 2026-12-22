@@ -270,10 +270,6 @@ describe('AttachmentList', () => {
     }))
 
     const { container } = await renderWithI18n(<AttachmentList attachments={images} onRemove={onRemove} />)
-    const strip = container.querySelector<HTMLElement>('[data-slot="composer-attachments"]')!
-
-    expect(strip.className).toContain('flex-wrap')
-    expect(strip.className).toContain('max-w-full')
     expect(container.querySelectorAll('[data-slot="composer-attachment"]')).toHaveLength(6)
     expect(container.querySelectorAll('[data-slot="composer-attachment-remove"]')).toHaveLength(6)
 

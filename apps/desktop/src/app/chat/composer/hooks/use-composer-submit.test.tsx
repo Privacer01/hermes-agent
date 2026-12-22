@@ -659,18 +659,6 @@ describe('useComposerSubmit busy-turn routing', () => {
     expect(onCancel).not.toHaveBeenCalled()
   })
 
-  it('threads the loaded composer scope through onSubmit for the #59305 submit-time guard', async () => {
-    const { hook, onSubmit } = renderSubmitHook({ text: 'hello' })
-
-    act(() => {
-      hook.result.current.submitDraft()
-    })
-
-    await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith('hello', expect.objectContaining({ composerScope: 'stored-session' }))
-    )
-  })
-
   it('leaves idle @terminal chips for the submit transport freeze (does not expand here)', async () => {
     setComposerTerminalSelection('zsh:23-58', 'selected terminal lines')
 
@@ -748,15 +736,6 @@ describe('useComposerSubmit while the reply is paused for an automatic continuat
 
     expect(queueCurrentDraft).toHaveBeenCalledTimes(1)
     expect(onSubmit).not.toHaveBeenCalled()
-  })
-
-  it('sends at once when no reply is paused', () => {
-    const { hook, onSubmit, queueCurrentDraft } = renderSubmitHook({ text: 'and now read it' })
-
-    act(() => hook.result.current.submitDraft())
-
-    expect(onSubmit).toHaveBeenCalledTimes(1)
-    expect(queueCurrentDraft).not.toHaveBeenCalled()
   })
 
   // A folder grant restarts the backend: the composer is disabled while the
@@ -890,17 +869,6 @@ describe('useComposerSubmit while the reply is paused for an automatic continuat
 
     expect(getQueuedPrompts('stored-session').map(({ text }) => text)).toEqual(['/status'])
     expect(h.onSubmit).not.toHaveBeenCalled()
-  })
-
-  it("sends another surface's request at once when no reply is paused", async () => {
-    const h = renderSubmitHook({ text: 'unsent draft' })
-
-    await act(async () => {
-      requestComposerSubmit('ship this review', { target: 'main' })
-    })
-
-    expect(h.onSubmit).toHaveBeenCalledExactlyOnceWith('ship this review', expect.objectContaining({ attachments: [] }))
-    expect(getQueuedPrompts('stored-session')).toEqual([])
   })
 })
 

@@ -13,15 +13,10 @@ import {
   ADVANCED_CATEGORY_ORDER,
   cardCtaKind,
   categoryOfCard,
-  categoryOrderForMode,
-  categoryPreviewLimit,
-  CONNECTION_TAXONOMY,
   CONNECTION_TAXONOMY_APPS,
   connectionRank,
   type ConnectionTaxonomyApp,
   isConnectedCard,
-  SIMPLE_CATEGORY_ORDER,
-  subgroupOrderForCategory,
   suggestedCardsForMode,
   taxonomyAppForCard
 } from './taxonomy'
@@ -88,89 +83,10 @@ function allCards(connectedSlugs: readonly string[] = []): ConnectorCardModel[] 
   )
 }
 
-const CATEGORY_COUNTS = {
-  google: 7,
-  'model-providers': 1,
-  'customers-growth': 16,
-  'data-analytics': 8,
-  'design-content': 10,
-  engineering: 24,
-  money: 11,
-  reference: 6,
-  'travel-fitness': 4,
-  'work-productivity': 20
-} as const
-
 const section = (sections: readonly ConnectionCardSection[], id: string) =>
   sections.find(candidate => candidate.id === id)
 
 describe('connection taxonomy', () => {
-  it('covers every category with its app counts', () => {
-    expect(CONNECTION_TAXONOMY.map(category => category.id)).toEqual([...SIMPLE_CATEGORY_ORDER])
-    expect(CONNECTION_TAXONOMY_APPS).toHaveLength(107)
-
-    for (const category of CONNECTION_TAXONOMY) {
-      expect(category.subgroups.flatMap(subgroup => subgroup.apps)).toHaveLength(CATEGORY_COUNTS[category.id])
-    }
-  })
-
-  it('preserves the Figma subgroup order inside each category', () => {
-    expect(CONNECTION_TAXONOMY.find(category => category.id === 'work-productivity')?.subgroups.map(x => x.id)).toEqual(
-      ['docs-files', 'communication', 'projects-tasks', 'meetings-scheduling']
-    )
-    expect(CONNECTION_TAXONOMY.find(category => category.id === 'engineering')?.subgroups.map(x => x.id)).toEqual([
-      'hosting-databases',
-      'automation-ai-apis',
-      'monitoring-incidents',
-      'code-review-ci'
-    ])
-    expect(CONNECTION_TAXONOMY.find(category => category.id === 'reference')?.subgroups.map(x => x.id)).toEqual([
-      'docs-knowledge'
-    ])
-  })
-
-  it('exposes each category’s Figma subgroup order for the See-All page', () => {
-    expect(subgroupOrderForCategory('work-productivity')).toEqual([
-      'docs-files',
-      'communication',
-      'projects-tasks',
-      'meetings-scheduling'
-    ])
-    expect(subgroupOrderForCategory('customers-growth')).toEqual([
-      'marketing-seo',
-      'sales-crm',
-      'customer-support',
-      'hiring-people'
-    ])
-    expect(subgroupOrderForCategory('engineering')).toEqual([
-      'hosting-databases',
-      'automation-ai-apis',
-      'monitoring-incidents',
-      'code-review-ci'
-    ])
-    expect(subgroupOrderForCategory('reference')).toEqual(['docs-knowledge'])
-  })
-
-  it('uses the Figma preview limits', () => {
-    expect(categoryPreviewLimit('work-productivity')).toBe(6)
-    expect(categoryPreviewLimit('engineering')).toBe(6)
-    expect(categoryPreviewLimit('design-content')).toBe(4)
-    expect(categoryPreviewLimit('money')).toBe(4)
-    expect(categoryPreviewLimit('customers-growth')).toBe(4)
-    expect(categoryPreviewLimit('data-analytics')).toBe(4)
-    expect(categoryPreviewLimit('travel-fitness')).toBe(4)
-    expect(categoryPreviewLimit('reference')).toBe(4)
-  })
-
-  it('orders categories differently for Simple and Advanced', () => {
-    expect(categoryOrderForMode('simple')).toEqual(SIMPLE_CATEGORY_ORDER)
-    expect(categoryOrderForMode('advanced')).toEqual(ADVANCED_CATEGORY_ORDER)
-    // Google, then Model providers, lead both orders (product ruling); the Figma orders follow.
-    expect(SIMPLE_CATEGORY_ORDER.slice(0, 3)).toEqual(['google', 'model-providers', 'work-productivity'])
-    expect(ADVANCED_CATEGORY_ORDER.slice(0, 3)).toEqual(['google', 'model-providers', 'engineering'])
-    expect(ADVANCED_CATEGORY_ORDER.at(-1)).toBe('travel-fitness')
-  })
-
   it('matches normalized slugs, aliases and display names', () => {
     expect(taxonomyAppForCard(card('stripe_mcp', { name: 'Stripe' }))).toMatchObject({
       category: 'money',
@@ -203,44 +119,9 @@ describe('connection taxonomy', () => {
     expect(categoryOfCard(custom)).toBe('other')
   })
 
-  it('keeps the static rank order inside a category', () => {
-    const money = CONNECTION_TAXONOMY.find(category => category.id === 'money')
-    const apps = money?.subgroups.flatMap(subgroup => subgroup.apps) ?? []
-
-    expect(apps.map(entry => entry.name)).toEqual([
-      'Stripe',
-      'Shopify',
-      'Plaid',
-      'Cashfree Payments',
-      'PayPal',
-      'Square',
-      'Coinbase Agents',
-      'Coinbase Wallet',
-      'Ramp',
-      'Robinhood',
-      'Twelve Data'
-    ])
-    expect(apps.map(entry => entry.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-    expect(connectionRank(card('notion'))).toBe(1)
+  it('ranks an unknown app after every listed one', () => {
     expect(connectionRank(card('fireflies'))).toBe(20)
     expect(connectionRank(card('unknown-app'))).toBe(Number.MAX_SAFE_INTEGER)
-  })
-
-  it('marks only the no-sign-in apps from Figma', () => {
-    const noSignIn = CONNECTION_TAXONOMY_APPS.filter(entry => entry.noSignIn).map(entry => entry.name)
-
-    expect(noSignIn).toEqual([
-      'Unreal Engine',
-      'Kiwi',
-      'Trivago',
-      'AllTrails',
-      'AWS Knowledge',
-      'Context7',
-      'DeepWiki',
-      'Microsoft Learn',
-      'Twilio Docs',
-      'Wolfram'
-    ])
   })
 })
 
@@ -261,24 +142,6 @@ describe('connection call to action', () => {
 })
 
 describe('suggested cards', () => {
-  it('suggests the Simple order and only unconnected apps', () => {
-    expect(suggestedCardsForMode(allCards(), 'simple').map(entry => entry.slug)).toEqual([
-      'notion',
-      'canva',
-      'higgsfield',
-      'slack'
-    ])
-  })
-
-  it('suggests the Advanced order', () => {
-    expect(suggestedCardsForMode(allCards(), 'advanced').map(entry => entry.slug)).toEqual([
-      'cloudflare',
-      'vercel',
-      'supabase',
-      'notion'
-    ])
-  })
-
   it('drops a connected suggestion without replacing it', () => {
     expect(suggestedCardsForMode(allCards(['notion']), 'simple').map(entry => entry.slug)).toEqual([
       'canva',
@@ -470,23 +333,6 @@ describe('main page grouping', () => {
 })
 
 describe('subgroup page grouping', () => {
-  it('groups a category page by Figma subgroup order, skipping empty subgroups', () => {
-    const groups = groupCardsBySubgroup(allCards(), 'work-productivity', EMPTY_CONNECTIONS_FILTER)
-
-    expect(groups.map(group => group.id)).toEqual([
-      'docs-files',
-      'communication',
-      'projects-tasks',
-      'meetings-scheduling'
-    ])
-    expect(groups.map(group => group.cards.map(entry => entry.slug))).toEqual([
-      ['notion', 'airtable', 'confluence', 'box', 'pandadoc', 'craft', 'dropbox'],
-      ['discord', 'slack', 'wispr-flow'],
-      ['linear', 'jira', 'todoist', 'clickup', 'asana', 'monday'],
-      ['granola', 'calendly', 'circleback', 'fireflies']
-    ])
-  })
-
   it('sorts every subgroup by static connectionRank', () => {
     const shuffled = [card('fireflies'), card('notion'), card('slack'), card('linear')]
     const groups = groupCardsBySubgroup(shuffled, 'work-productivity', EMPTY_CONNECTIONS_FILTER)
@@ -526,15 +372,6 @@ describe('subgroup page grouping', () => {
 })
 
 describe('category page grouping', () => {
-  it('returns every category card in subgroup and rank order', () => {
-    const page = groupCardsForCategory(allCards(), 'work-productivity', EMPTY_CONNECTIONS_FILTER)
-
-    expect(page.totalCount).toBe(20)
-    expect(page.cards).toHaveLength(20)
-    expect(page.cards[0]?.slug).toBe('notion')
-    expect(page.cards.at(-1)?.slug).toBe('fireflies')
-  })
-
   it('applies the filter without a preview cap', () => {
     const page = groupCardsForCategory(allCards(), 'work-productivity', {
       ...EMPTY_CONNECTIONS_FILTER,

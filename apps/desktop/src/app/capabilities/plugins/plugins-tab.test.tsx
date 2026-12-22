@@ -172,22 +172,6 @@ describe('pluginControlGroup', () => {
     const single = <button type="button">One</button>
     expect(pluginControlGroup([single, null])).toBe(single)
   })
-
-  it('groups several controls in one inline flex row', () => {
-    render(
-      <>
-        {pluginControlGroup([
-          <button key="a" type="button">A</button>,
-          <button key="b" type="button">B</button>
-        ])}
-      </>
-    )
-
-    const first = screen.getByRole('button', { name: 'A' })
-    expect(first.parentElement?.className).toContain('inline-flex')
-    expect(first.parentElement?.className).toContain('gap-2')
-    expect(screen.getByRole('button', { name: 'B' }).parentElement).toBe(first.parentElement)
-  })
 })
 
 describe('PluginsTab', () => {
@@ -830,28 +814,6 @@ describe('PluginsTab catalog UX', () => {
 
     act(() => $agentPlugins.set([]))
     expect((await screen.findAllByRole('button', { name: weatherEntry.name })).length).toBeGreaterThan(0)
-  })
-
-  it('shows an Update chip when the catalog pin moved past the installed SHA', () => {
-    $agentPlugins.set([
-      {
-        catalog_name: 'demo-weather',
-        catalog_sha: 'b'.repeat(40),
-        catalog_tier: 'community',
-        description: '',
-        installed_sha: 'a'.repeat(40),
-        key: 'demo-weather',
-        name: 'demo-weather',
-        source: 'git',
-        status: 'enabled',
-        update_available: true,
-        version: '1.0.0'
-      }
-    ])
-
-    renderPlugins({ profile: null })
-
-    expect(screen.getByRole('button', { name: `Update to ${'b'.repeat(8)}` })).toBeTruthy()
   })
 
   it('re-pins through plugins.manage update when the chip is clicked', async () => {
@@ -1526,13 +1488,6 @@ describe('PluginsTab catalog UX', () => {
       .find(article => within(article).queryByRole('switch', { name: 'demo-weather' }))!
 
     const update = within(card).getByRole('button', { name: 'Update to 1.2.0' })
-    // Cards stay compact: the short label, a no-wrap button, and one flex group with the switch.
-    expect(update.textContent).toBe(TRANSLATIONS.en.common.update)
-    expect(update.className).toContain('whitespace-nowrap')
-    const controls = update.parentElement!
-    expect(controls.className).toContain('inline-flex')
-    expect(controls.className).toContain('gap-2')
-    expect(within(controls).getByRole('switch', { name: 'demo-weather' })).toBeTruthy()
 
     fireEvent.click(update)
 

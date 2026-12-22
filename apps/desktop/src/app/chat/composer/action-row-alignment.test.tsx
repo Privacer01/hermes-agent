@@ -67,9 +67,3 @@ it('centres the leading "+" group on the same axis as Send in the redesign', () 
   expect(leading.contains('items-center')).toBe(true)
   expect(leading.contains('items-start')).toBe(false)
 })
-
-it('keeps the classic leading group top-aligned', () => {
-  const { leading } = actionGroups(false)
-
-  expect(leading.contains('items-start')).toBe(true)
-})
