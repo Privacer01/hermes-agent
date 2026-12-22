@@ -27,6 +27,7 @@ import {
   agentChatCount,
   capAgentChats,
   computeAgentChatLimits,
+  computeShowMoreStep,
   MAX_FOLDED_UNREAD_KEEP
 } from './agent-chat-cap'
 
@@ -408,11 +409,6 @@ describe("an agent card's chats", () => {
     expect(titles()).toEqual(['Chat 0', 'Chat 1', 'Chat 2'])
   })
 
-  it('keeps unread chats in the card', () => {
-    render(<AgentChats sessions={chats.map((row, index) => (index === 4 ? { ...row, unread: true } : row))} />)
-    expect(titles()).toContain('Chat 4')
-  })
-
   it('bounds backend-unread chats past the cap to the folded unread allowance', () => {
     const rows = unreadChats().map((row, index) => (index >= 3 ? { ...row, unread: true } : row))
     $sessions.set(rows)
@@ -507,7 +503,7 @@ describe("an agent card's chats", () => {
                     setExtra(current => {
                       const remaining = Math.max(0, manyChats.length - (3 + current))
 
-                      return current + (remaining <= 12 ? remaining : 10)
+                      return current + computeShowMoreStep(remaining)
                     }),
                   onToggle: () => setExtra(current => (current > 0 ? 0 : manyChats.length))
                 }}

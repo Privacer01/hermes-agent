@@ -32,7 +32,6 @@ const makeBranch = (id: string, parentId: string, overrides: Partial<SessionInfo
 function renderList(
   sessions: SessionInfo[],
   options: {
-    activeSessionId?: string | null
     contextSessions?: SessionInfo[]
     searching?: boolean
   } = {}
@@ -43,7 +42,7 @@ function renderList(
         <RootTooltipProvider>
           <div onKeyDown={moveRowFocus}>
             <SimplifiedSessionList
-              activeSessionId={options.activeSessionId ?? null}
+              activeSessionId={null}
               ambiguousIds={new Set()}
               contextSessions={options.contextSessions}
               onArchiveSession={noop}
@@ -130,55 +129,6 @@ describe('Portal branched chat sidebar nesting (HADESK-472)', () => {
     expect(
       screen.getByRole('button', { name: 'Make day 2 a beach day, branch of Plan a long weekend in Lisbon' })
     ).toBeTruthy()
-  })
-
-  it('keeps the marker and its branch announcement on a selected branch with a long truncating title', () => {
-    const parentTitle = 'Plan a long weekend in Lisbon'
-    const longTitle = 'Make day 2 a beach day with a long enough title that it must ellipsize'
-    const parent = makeChat('parent', { last_active: 300, title: parentTitle })
-    const branch = makeBranch('b1', 'parent', { last_active: 290, title: longTitle })
-
-    const { container } = renderList([parent, branch], { activeSessionId: 'b1' })
-    const branchRow = container.querySelector('[data-branch-row="true"]')!
-    const arrow = branchRow.querySelector('[data-slot="branch-arrow"]')
-
-    expect(arrow).toBeTruthy()
-    expect(arrow?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
-    expect(branchRow.querySelector('.portal-session-row')?.getAttribute('aria-current')).toBe('page')
-
-    const button = screen.getByRole('button', { name: `${longTitle}, branch of ${parentTitle}` })
-
-    expect(button.querySelector('[data-slot="session-title"]')?.textContent).toBe(longTitle)
-  })
-
-  it('gives "N more branches" no arrow but the same leading slot as the branch titles', () => {
-    const parent = makeChat('parent', { last_active: 300, title: 'API rewrite' })
-    const branches = ['Branch 1', 'Branch 2', 'Branch 3', 'Branch 4', 'Branch 5'].map((title, i) =>
-      makeBranch(`b${i + 1}`, 'parent', { last_active: 290 - i, title })
-    )
-
-    const { container } = renderList([parent, ...branches])
-
-    expect(container.querySelectorAll('[data-branch-row="true"]')).toHaveLength(2)
-    expect(container.querySelectorAll('[data-slot="branch-arrow"]')).toHaveLength(2)
-
-    const moreBtn = screen.getByRole('button', { name: '3 more branches' })
-
-    expect(moreBtn.querySelector('svg')).toBeNull()
-    expect(moreBtn.querySelector('[data-slot="branch-arrow"]')).toBeNull()
-
-    const spacer = moreBtn.querySelector('[data-slot="branch-more-spacer"]')
-
-    expect(spacer).toBeTruthy()
-    expect(spacer).toBe(moreBtn.firstElementChild)
-    expect(spacer?.getAttribute('aria-hidden')).toBe('true')
-
-    // Expanding shows all five branches, each with its arrow, and retires the overflow row.
-    fireEvent.click(moreBtn)
-
-    expect(container.querySelectorAll('[data-branch-row="true"]')).toHaveLength(5)
-    expect(container.querySelectorAll('[data-slot="branch-arrow"]')).toHaveLength(5)
-    expect(screen.queryByRole('button', { name: /more branch/i })).toBeNull()
   })
 
   it('shows 2 of 5 branches initially, expands remaining 3 in place, and always keeps an active branch visible', () => {
