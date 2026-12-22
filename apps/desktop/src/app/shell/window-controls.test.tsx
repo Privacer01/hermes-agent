@@ -93,7 +93,7 @@ describe('WindowControls', () => {
     expect(screen.queryByLabelText('Window controls')).toBeNull()
   })
 
-  it('keeps the cluster hit-testable above every sheet layer', () => {
+  it('keeps the cluster above every sheet layer, clickable and outside the drag region', () => {
     desktopWindow.hermesDesktop = { windowControls } as unknown as Window['hermesDesktop']
 
     renderControls()
@@ -123,45 +123,6 @@ describe('WindowControls', () => {
     const { container } = renderControls()
 
     expect(container.querySelector('[data-window-controls]')).toBeNull()
-  })
-
-  it('stays clickable over an open modal Sheet without dismissing it', () => {
-    desktopWindow.hermesDesktop = { windowControls } as unknown as Window['hermesDesktop']
-    const onOpenChange = vi.fn()
-
-    const { container } = render(
-      <I18nProvider>
-        <Sheet modal onOpenChange={onOpenChange} open>
-          <SheetContent showCloseButton={false} side="right">
-            <div>Open routine</div>
-          </SheetContent>
-        </Sheet>
-        <WindowControls isFullscreen={false} isMaximized={false} />
-      </I18nProvider>
-    )
-
-    // Radix's modal layer disables pointer events on the whole document body.
-    expect(window.document.body.style.pointerEvents).toBe('none')
-
-    // Radix's hideOthers marks the app container aria-hidden, so query the DOM directly.
-    for (const name of ['Minimize window', 'Maximize window']) {
-      const button = container.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)
-
-      expect(button).not.toBeNull()
-      fireEvent.pointerDown(button!)
-      fireEvent.click(button!)
-    }
-
-    const close = container.querySelector<HTMLButtonElement>('[aria-label="Close window"]')
-
-    expect(close).not.toBeNull()
-    fireEvent.pointerDown(close!)
-    fireEvent.click(close!)
-
-    expect(windowControls.minimize).toHaveBeenCalledOnce()
-    expect(windowControls.toggleMaximize).toHaveBeenCalledOnce()
-    expect(windowControls.close).toHaveBeenCalledOnce()
-    expect(onOpenChange).not.toHaveBeenCalled()
   })
 
   it('keeps the caption buttons live over a modal Sheet after Radix installs its outside listener', async () => {

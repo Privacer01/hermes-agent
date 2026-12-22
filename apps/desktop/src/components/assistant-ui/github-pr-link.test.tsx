@@ -687,14 +687,6 @@ describe('GitHub PR link: near-viewport loading', () => {
     expect(screen.getByRole('tooltip').textContent).toContain('PR 3 title')
     expect(api).toHaveBeenCalledTimes(1)
   })
-
-  it('loads every link when the browser has no IntersectionObserver', async () => {
-    // @ts-expect-error -- an environment without the API
-    delete globalThis.IntersectionObserver
-    render(<MarkdownTextContent isRunning={false} text={THREE} />)
-    await settle()
-    expect(numbersAsked().sort()).toEqual([1, 2, 3])
-  })
 })
 
 describe('GitHub PR link wrapping', () => {

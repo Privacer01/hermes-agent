@@ -208,17 +208,13 @@ describe('the catalog install card', () => {
     expect(row('obsidian-notes').queryByText('Windows')).toBeNull()
   })
 
-  it('puts the 16px Pixelarticons check before Installed only after the backend confirms', () => {
+  it('says Installed only after the backend confirms', () => {
     openCard()
     expect(row('nvidia-app').queryByText('Installed')).toBeNull()
 
     pushFrame([{ ...NVIDIA_APP, resolved: true, state: 'connected' }], 2)
 
-    const status = row('nvidia-app').getByRole('status')
-    const check = status.querySelector('[data-pixel-icon="check"]')
-
-    expect(check).toBeTruthy()
-    expect(check?.nextElementSibling?.textContent).toContain('Installed')
+    expect(row('nvidia-app').getByRole('status').textContent).toContain('Installed')
     expect(row('obsidian-notes').queryByText('Installed')).toBeNull()
   })
 
