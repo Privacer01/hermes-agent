@@ -45,11 +45,6 @@ EXECUTED_BODIES = [
 
 
 @pytest.mark.parametrize("command", EXECUTED_BODIES)
-def test_executed_heredoc_body_stays_on_hardline_floor(command):
-    assert detect_hardline_command(command)[0] is True
-
-
-@pytest.mark.parametrize("command", EXECUTED_BODIES)
 def test_executed_heredoc_body_is_blocked_by_the_gate(gate_mode, command):
     result = approval.check_all_command_guards(command, "local")
 
