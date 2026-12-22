@@ -1416,6 +1416,7 @@ describe('PluginsTab catalog UX', () => {
 
     const update = within(card).getByRole('button', { name: 'Update to 1.2.0' })
     // Cards stay compact: the short label.
+    expect(update.textContent).toBe(TRANSLATIONS.en.common.update)
 
     fireEvent.click(update)
 

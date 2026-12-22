@@ -127,6 +127,5 @@ describe('ExpandableBlock', () => {
     expect(container.querySelector('[data-slot="expandable-bottom-fade"]')).toBeNull()
     expect(container.querySelector('[data-slot="expandable-expanded-toggle"]')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Collapse' }).getAttribute('aria-expanded')).toBe('true')
-    // sideways fade), so the fade's `inset-y-0` can never stretch over it.
   })
 })
