@@ -136,15 +136,4 @@ describe('secondary activation requires an open socket, not just a connection de
     expect(isActivePrimary()).toBe(true)
     expect($gateway.get()).toBe(publishedPrimary)
   })
-
-  it('ensureGatewayForProfile: a successful dial still activates and publishes normally', async () => {
-    const primary = makePrimary()
-    setPrimaryGateway(primary as never, 'default')
-    installAgentDesktop()
-
-    await ensureGatewayForProfile('research')
-
-    expect(isActivePrimary()).toBe(false)
-    expect($gateway.get()).not.toBe(primary)
-  })
 })

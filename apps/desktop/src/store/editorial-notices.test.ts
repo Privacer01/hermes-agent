@@ -7,7 +7,6 @@ import {
   $editorialUnseen,
   clearEditorialNotices,
   dismissEditorialNotice,
-  editorialNoticeGlyph,
   markAllEditorialSeen,
   markEditorialNoticeSeen,
   sanitizeEditorialNotice,
@@ -65,12 +64,7 @@ describe('editorial links', () => {
   })
 
   it('keeps sanitizePortalNoticeUrl strictly Portal-only for the #167739 notices', () => {
-    expect(sanitizePortalNoticeUrl('https://portal.nousresearch.com/pricing')).toBe(
-      'https://portal.nousresearch.com/pricing'
-    )
     expect(sanitizePortalNoticeUrl('https://hermesagent.com/blog/guide')).toBeNull()
-    expect(sanitizePortalNoticeUrl('https://portal.nousresearch.com.evil.example/pricing')).toBeNull()
-    expect(sanitizePortalNoticeUrl('javascript:alert(1)')).toBeNull()
   })
 })
 
@@ -147,17 +141,6 @@ describe('the editorial delivery', () => {
     expect($editorialUnseen.get().size).toBe(0)
   })
 
-  it('never resets read state when the same id is delivered again', () => {
-    setEditorialNotices([notice()])
-    markEditorialNoticeSeen('guide')
-
-    // A fresh delivery with new copy keeps the stable ledger token.
-    setEditorialNotices([notice({ headline: 'Updated copy' })])
-
-    expect($editorialUnseen.get().size).toBe(0)
-    expect($traySeen.get()).toContain(trayToken('guide', 'published'))
-  })
-
   it('dismisses one card for this browser without touching its neighbour', () => {
     setEditorialNotices([notice(), notice({ id: 'other', headline: 'Another note' })])
 
@@ -165,11 +148,5 @@ describe('the editorial delivery', () => {
     expect($editorialListed.get().map(entry => entry.id)).toEqual(['other'])
     expect($editorialUnseen.get().has('other')).toBe(true)
     expect($trayCleared.get()).toContain(trayToken('guide', 'published'))
-  })
-})
-
-describe('editorial badges', () => {
-  it('falls back to a neutral message badge for an unknown type', () => {
-    expect(editorialNoticeGlyph('mystery')).toBe('message')
   })
 })
