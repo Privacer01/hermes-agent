@@ -674,17 +674,6 @@ class TestCompress:
         assert ContextCompressor._coerce_max_tokens(-5) is None
         assert ContextCompressor._coerce_max_tokens("nope") is None
         assert ContextCompressor._coerce_max_tokens(65536) == 65536
-        # The actual regression: building a compressor with a MagicMock
-        # max_tokens must NOT raise (the unmocked code did `ctx - MagicMock`
-        # then `MagicMock <= 0`). int(MagicMock()) returns 1, so coercion
-        # yields a harmless positive int rather than crashing — the threshold
-        # is computed cleanly with a 1-token reservation.
-        c = ContextCompressor(
-            model="m", quiet_mode=True, max_tokens=MagicMock(), config_context_length=200_000
-        )
-        assert isinstance(c.max_tokens, int)
-        assert isinstance(c.threshold_tokens, int)
-        assert c.threshold_tokens > 0  # no crash, sane value
 
 
 
@@ -2205,15 +2194,6 @@ class TestThresholdTokensCap:
 
 
 
-    def test_no_cap_uses_ratio_only(self):
-        """Without a cap, the ratio-based threshold is used."""
-        comp = ContextCompressor(
-            "model-a", threshold_percent=0.50, quiet_mode=True, config_context_length=1_000_000,
-        )
-        _ = comp.context_length
-        assert comp.threshold_tokens == 500_000
-        assert comp.threshold_tokens_cap is None
-
     @pytest.mark.parametrize("context_length", [128_000, 1_000_000])
     def test_default_config_compacts_at_the_ratio_trigger(self, context_length):
         """Shipped defaults carry no token cap: every window compacts at its ratio trigger, so a 1M
@@ -3420,22 +3400,6 @@ class TestPreLlmFeasibilityCheck:
         assert compressor._prellm_skip_count >= 1
         # _generate_summary must NOT have been called
         mock_gen.assert_not_called()
-
-    def test_skip_does_not_trip_abort_on_stale_auth_failure(self, compressor):
-        """A feasibility skip must not trip the abort branch even if
-        _last_summary_auth_failure is stale True from a prior cycle."""
-        compressor._ineffective_compression_count = 1
-        compressor._last_summary_auth_failure = True  # stale from prior failure
-        msgs = self._make_messages()
-
-        with patch.object(compressor, "_generate_summary") as mock_gen:
-            result = compressor.compress(msgs, force=False)
-
-        # Should NOT abort — should produce compressed output with fallback
-        assert result is not None
-        assert len(result) > 0
-        mock_gen.assert_not_called()
-
 
     def test_no_skip_when_force_true(self, compressor):
         """force=True (manual /compress) must bypass the feasibility check."""

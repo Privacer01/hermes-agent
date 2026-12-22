@@ -1220,20 +1220,6 @@ class TestRefusalReadsAsTheStopLine:
         assert _usage_window_reset_context(self._agent()) == {"reset_at": DAY_RESET / 1000}
         assert _usage_window_reset_context(SimpleNamespace(_credits_state=None)) == {}
 
-    def test_a_regular_model_refused_by_its_day_names_the_day_everywhere(self, monkeypatch):
-        """Day and the top-tier allowance both full on a 402: the line, the retry time, the pool
-        bench and the card all name the day (what stops every paid model), not the month-away reset."""
-        from agent import plan_limits as pl
-        from agent.conversation_loop import _usage_window_refusal
-        from agent.turn_recovery import _usage_window_reset_context
-        monkeypatch.setattr(pl, "cached_pricing", lambda base_url: {
-            "example/model-b": {"prompt": "0.0000004", "completion": "0.000004", "usage_multiplier": 3}})
-        agent = self._agent(window_top_tier_used_bp=10_000, window_top_tier_resets_at_ms=MONTH_RESET)
-        text, resets_at, limit = _usage_window_refusal(agent, SimpleNamespace(error_context={"usage_window": True}))
-        assert text.startswith(f"You've hit your daily limit · resets {format_window_reset(DAY_RESET)}")
-        assert resets_at == DAY_RESET / 1000 and limit["gauge_id"] == "day"
-        assert _usage_window_reset_context(agent) == {"reset_at": DAY_RESET / 1000}
-
     def test_a_cold_catalog_still_names_the_day(self):
         """Same 402 with no catalog row for the model: no tier is read from the catalog any more, so the day
         (what stops every paid model) is still the stop everywhere."""

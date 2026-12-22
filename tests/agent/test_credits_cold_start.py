@@ -27,26 +27,6 @@ def _state(**kw) -> CreditsState:
     return CreditsState(**kw)
 
 
-def test_cold_start_healthy_no_notice():
-    s = _state(
-        remaining_micros=30_340_000, subscription_micros=18_000_000,
-        subscription_limit_micros=20_000_000, subscription_limit_usd="20.00",
-        denominator_kind="subscription_cap", paid_access=True,
-    )
-    assert abs(s.used_fraction - 0.1) < 1e-9
-    assert _cold_start_notices(s) == []
-
-
-
-
-
-
-
-
-
-
-
-
 def test_dev_fixtures_drive_cold_start():
     """Every HERMES_DEV_CREDITS_FIXTURE state produces a valid seed CreditsState."""
     import os

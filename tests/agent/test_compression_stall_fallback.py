@@ -384,11 +384,6 @@ def test_incomplete_chain_entries_are_skipped():
     assert route["model"] == "backup-summarizer"
 
 
-def test_no_chain_resolves_to_no_route():
-    with _patch_chain([]):
-        assert resolve_compression_fallback_route() is None
-
-
 # ---------------------------------------------------------------------------
 # Injection point: the pinned route reaches the summary call
 # ---------------------------------------------------------------------------

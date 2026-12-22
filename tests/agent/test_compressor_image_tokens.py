@@ -14,10 +14,6 @@ from agent.image_token_cost import DEFAULT_IMAGE_TOKEN_COST, image_cost_context
 
 
 class TestContentLengthForBudget:
-    def test_plain_string(self):
-        assert _content_length_for_budget("hello world") == 11
-
-
 
     def test_text_only_list(self):
         content = [

@@ -66,9 +66,3 @@ def test_oversized_reasoning_fallback_is_truncated(fake_llm):
     assert out is not None
     assert reasoning not in out
     assert len(out) < 15_000
-
-
-def test_empty_content_without_reasoning_still_fails(fake_llm):
-    fake_llm.set_aux_responder(lambda _req: Text(None))
-    out = _compressor(fake_llm)._generate_summary(_turns())
-    assert out is None

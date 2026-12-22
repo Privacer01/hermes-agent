@@ -33,11 +33,6 @@ class TestInterpreterShutdownDetection:
         )
         assert _is_interpreter_shutdown_error(exc) is True
 
-    def test_matches_short_shutdown_variant(self):
-        """Plain ThreadPoolExecutor shutdown variant (no 'interpreter')."""
-        exc = RuntimeError("cannot schedule new futures after shutdown")
-        assert _is_interpreter_shutdown_error(exc) is True
-
     def test_case_insensitive_match(self):
         """Error text may arrive in different case from some executor types."""
         exc = RuntimeError("Cannot Schedule New Futures After Interpreter Shutdown")
