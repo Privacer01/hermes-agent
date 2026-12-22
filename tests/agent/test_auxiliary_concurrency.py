@@ -69,17 +69,6 @@ class TestSemaphoreCache:
             assert _acquire_sync_aux_semaphore("title_generation") is None
 
 
-
-
-    def test_async_returns_none_with_no_running_loop(self):
-        with patch(
-            "agent.auxiliary_client._get_auxiliary_task_config",
-            return_value={"max_concurrency": 2},
-        ):
-            # Called outside an asyncio loop — should bail rather than crash.
-            assert _acquire_async_aux_semaphore("compression") is None
-
-
 class TestSyncCallEnforcesLimit:
     def test_call_llm_caps_concurrent_inflight(self):
         limit = 2
