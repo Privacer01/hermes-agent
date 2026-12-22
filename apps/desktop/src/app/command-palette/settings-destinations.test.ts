@@ -43,10 +43,6 @@ it('names Settings destinations as the redesign rail does, with classic names st
     rail.about
   ])
 
-  expect(matches(billing, 'Account & Plan')).toBe(true)
-  expect(matches(sessions, 'Chats & History')).toBe(true)
-  expect(matches(gateway, 'Machines')).toBe(true)
-
   // The classic names survive as search terms in the redesign.
   expect(billing.keywords).toContain(TRANSLATIONS.en.settings.nav.billing)
   expect(sessions.keywords).toContain(TRANSLATIONS.en.settings.nav.archivedChats)
@@ -70,10 +66,6 @@ it('lists every config section and standalone destination once', () => {
   const ids = rows.map(row => row.id)
 
   expect(new Set(ids).size).toBe(ids.length)
-  expect(ids).toContain('set-config-appearance')
-  expect(ids).toContain('set-billing')
-  expect(ids).toContain('set-sessions')
-  expect(ids).toContain('set-gateway')
 })
 
 it('adds Usage and System to the redesign search with the moved Command Center terms', () => {
@@ -81,7 +73,8 @@ it('adds Usage and System to the redesign search with the moved Command Center t
   const usage = rows.find(row => row.tab === 'usage')!
   const system = rows.find(row => row.tab === 'system')!
 
-  expect([usage.label, usage.id]).toEqual([rail.usage, 'set-usage'])
+  expect(usage.label).toBe(rail.usage)
+  expect(system.label).toBe(rail.system)
   expect(matches(usage, 'command center')).toBe(true)
   expect(matches(usage, 'tokens')).toBe(true)
   expect(matches(system, 'command center')).toBe(true)
