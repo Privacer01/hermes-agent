@@ -13,8 +13,8 @@ the HTTP boundary faked (a client that 400s once, then succeeds):
 * Classifier path (main conversation loop): ``classify_api_error`` +
   ``_SERVER_INJECTED_PARAM_SENDERS`` (fixed in PR #91643). The registry is
   walked at collection time, so adding a new injected param automatically
-  extends coverage. The retry contract mirrors conversation_loop: retryable
-  → resend identical request; non-retryable → abort.
+  extends coverage. The verdict decides: retryable resends the identical request,
+  non-retryable aborts.
 * Auxiliary path: ``agent.auxiliary_client.call_llm``'s reactive strip-and-
   retry rungs for every parameter that path knows how to strip.
 
