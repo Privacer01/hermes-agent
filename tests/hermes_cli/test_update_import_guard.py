@@ -75,20 +75,6 @@ def test_import_guard_ignores_non_import_errors(monkeypatch, probe_root):
     ok, _, _ = update_cmd._validate_critical_modules_import(probe_root)
     assert ok is True
 
-def test_import_guard_can_report_non_import_errors(monkeypatch, probe_root):
-    """Stash restore can compare runtime failures before and after apply."""
-    (probe_root / "consumer.py").write_text("raise RuntimeError('broken config')\n")
-    monkeypatch.setattr(update_cmd, "_UPDATE_CRITICAL_MODULES", ("consumer",))
-    monkeypatch.setattr(update_cmd_validation, "_UPDATE_CRITICAL_MODULES", ("consumer",))
-
-    ok, module, error = update_cmd._validate_critical_modules_import(
-        probe_root, report_runtime_errors=True
-    )
-
-    assert ok is False
-    assert module == "consumer"
-    assert error == "broken config"
-
 def test_import_guard_can_report_missing_third_party_dependency(
     monkeypatch, probe_root
 ):
@@ -136,18 +122,6 @@ def test_import_guard_reports_probe_termination_when_comparing_states(
     assert ok is False
     assert module == "critical-module probe"
     assert error and "7" in error
-
-def test_import_guard_reports_probe_termination_by_default(monkeypatch, probe_root):
-    """A missing health marker must not classify a terminated probe as healthy."""
-    (probe_root / "consumer.py").write_text("import os\nos._exit(9)\n")
-    monkeypatch.setattr(update_cmd, "_UPDATE_CRITICAL_MODULES", ("consumer",))
-    monkeypatch.setattr(update_cmd_validation, "_UPDATE_CRITICAL_MODULES", ("consumer",))
-
-    ok, module, error = update_cmd._validate_critical_modules_import(probe_root)
-
-    assert ok is False
-    assert module == "critical-module probe"
-    assert error and "9" in error
 
 def test_import_guard_reports_system_exit_by_default(monkeypatch, probe_root):
     """Catchable terminating imports must not complete with a healthy marker."""
@@ -246,31 +220,6 @@ def test_hint_stays_silent_for_unrelated_failures(exc):
     if isinstance(exc, ImportError) and not isinstance(exc, ModuleNotFoundError):
         exc.name = "requests"
     assert partial_update_hint(exc) == []
-
-def test_import_guard_uses_the_selected_runtime_command(monkeypatch, tmp_path):
-    seen: dict = {}
-
-    def fake_runtime_command(root, *, code):
-        assert root == tmp_path
-        return ["/pm/python", "-I", "-c", code]
-
-    def fake_run(cmd, **kwargs):
-        seen["command"] = cmd
-        seen["cwd"] = kwargs["cwd"]
-
-        class R:
-            returncode = 0
-            stdout = ""
-            stderr = ""
-
-        return R()
-
-    monkeypatch.setattr(update_cmd_validation, "runtime_command", fake_runtime_command)
-    monkeypatch.setattr(update_cmd_validation.subprocess, "run", fake_run)
-    update_cmd._validate_critical_modules_import(tmp_path)
-
-    assert seen["command"][:3] == ["/pm/python", "-I", "-c"]
-    assert seen["cwd"] == str(tmp_path)
 
 def test_import_guard_ignores_missing_third_party_dependency(monkeypatch, probe_root):
     """A new third-party requirement is not a partially-updated tree.

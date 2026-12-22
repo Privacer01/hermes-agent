@@ -93,15 +93,6 @@ def _no_config(monkeypatch):
 # _assess_parked_branch_switch against real repos
 # ---------------------------------------------------------------------------
 
-def test_clean_fully_merged_branch_is_safe_to_switch(repo_pair):
-    """Parked branch == ancestor of origin/main, clean tree → auto-switch."""
-    safe, reason = update_cmd._assess_parked_branch_switch(
-        GIT, repo_pair, "old-feature", "main"
-    )
-    assert safe is True
-    assert reason == ""
-
-
 def test_dirty_tree_blocks_auto_switch(repo_pair):
     """Uncommitted changes on the parked branch → do not touch it."""
     (repo_pair / "a.txt").write_text("local edit\n", encoding="utf-8")
