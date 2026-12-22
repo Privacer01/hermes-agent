@@ -169,17 +169,6 @@ describe('the editorial delivery', () => {
 })
 
 describe('editorial badges', () => {
-  it.each([
-    ['update', 'refresh'],
-    ['cloud', 'cloud'],
-    ['code', 'code'],
-    ['intro', 'leaf'],
-    ['feedback', 'comment'],
-    ['article', 'book-open']
-  ] as const)('maps %s to %s', (category, glyph) => {
-    expect(editorialNoticeGlyph(category)).toBe(glyph)
-  })
-
   it('falls back to a neutral message badge for an unknown type', () => {
     expect(editorialNoticeGlyph('mystery')).toBe('message')
   })

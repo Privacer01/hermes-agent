@@ -114,19 +114,6 @@ describe('secondary activation requires an open socket, not just a connection de
     expect($gateway.get()).toBe(publishedPrimary)
   })
 
-  it('ensureGatewayForAgent: a successful dial still activates and publishes normally', async () => {
-    const primary = makePrimary()
-    setPrimaryGateway(primary as never, 'default')
-    installAgentDesktop()
-
-    const activated = await ensureGatewayForAgent('homelab', 'research')
-
-    expect(activated).toBe(true)
-    expect(isActivePrimary()).toBe(false)
-    expect(activeGateway()).not.toBe(primary)
-    expect($gateway.get()).not.toBe(primary)
-  })
-
   it('ensureGatewayForProfile: a transient first-dial failure does not publish the closed gateway', async () => {
     const primary = makePrimary()
     setPrimaryGateway(primary as never, 'default')

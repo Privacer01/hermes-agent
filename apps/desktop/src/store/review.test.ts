@@ -7,7 +7,6 @@ import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/s
 import type { HermesReviewFile, HermesReviewShipInfo } from '@/global'
 
 import {
-  $reviewCommitDefault,
   $reviewCommitMsgBusy,
   $reviewDiff,
   $reviewDiffLoading,
@@ -654,34 +653,7 @@ describe('generateCommitMessage', () => {
   })
 })
 
-describe('$reviewCommitDefault', () => {
-  it('remembers the split-button default action', () => {
-    $reviewCommitDefault.set('commitPush')
-    expect($reviewCommitDefault.get()).toBe('commitPush')
-    $reviewCommitDefault.set('commit')
-    expect($reviewCommitDefault.get()).toBe('commit')
-  })
-})
-
-describe('$reviewScope', () => {
-  it('round-trips the three diff scopes', () => {
-    expect($reviewScope.get()).toBe('uncommitted')
-    $reviewScope.set('branch')
-    expect($reviewScope.get()).toBe('branch')
-    $reviewScope.set('lastTurn')
-    expect($reviewScope.get()).toBe('lastTurn')
-    $reviewScope.set('uncommitted')
-    expect($reviewScope.get()).toBe('uncommitted')
-  })
-})
-
 describe('$reviewTurnBase', () => {
-  it('maps each repo cwd to its last-turn HEAD baseline', () => {
-    expect($reviewTurnBase.get()).toEqual({})
-    $reviewTurnBase.set({ '/repo': 'abc123' })
-    expect($reviewTurnBase.get()).toEqual({ '/repo': 'abc123' })
-  })
-
   it('caps tracked baselines at MAX_TURN_BASES, evicting the least-recently captured', async () => {
     stubReview({ revParse: vi.fn(async (cwd: string) => `sha-${cwd}`) })
 

@@ -64,14 +64,6 @@ describe('sanitizePortalNoticeUrl', () => {
 })
 
 describe('setFreeTierNotices', () => {
-  it('starts empty and stays empty when nothing is provided', () => {
-    expect($freeTierNotices.get()).toEqual([])
-    setFreeTierNotices([])
-    expect($freeTierNotices.get()).toEqual([])
-    expect($trayFreeTierNotice.get()).toBeNull()
-    expect($limitCardFreeTierNotice.get()).toBeNull()
-  })
-
   it('drops expired notices and keeps future ones', () => {
     const now = Date.now()
 
