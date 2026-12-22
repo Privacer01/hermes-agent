@@ -275,8 +275,8 @@ def note_refusal(agent: Any, *, stop_reason: Any = None, response: Any = None) -
     stop reason, or by a normalized ``response`` whose first choice finished ``content_filter``; text
     the refusal already streamed keeps its earlier stamp (first stamp wins)."""
     if stop_reason is None and response is not None:
-        choices = getattr(response, "choices", None)
-        stop_reason = getattr(choices[0] if isinstance(choices, (list, tuple)) and choices else None, "finish_reason", None)
+        choices = getattr(response, "choices", None) or [None]
+        stop_reason = getattr(choices[0], "finish_reason", None)
     if stop_reason in _REFUSAL_STOPS:
         note_first_output(agent, "refusal")
 

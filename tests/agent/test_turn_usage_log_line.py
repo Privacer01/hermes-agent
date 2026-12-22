@@ -416,7 +416,7 @@ def test_replayed_refusal_reads_model_extra_and_ignores_malformed_payloads(caplo
     ns = SimpleNamespace
     refusing = ns(choices=[ns(finish_reason="stop", message=ns(content=None, refusal=None,
                                                              model_extra={"refusal": "I can't."}))])
-    malformed = [ns(), ns(choices={"0": None}), ns(choices="content_filter"), ns(choices=[None]),
+    malformed = [ns(choices={"0": None}), ns(choices="content_filter"), ns(choices=[None]),
                  ns(choices=[ns(finish_reason="stop", message=ns(content=None, refusal={"reason": "x"}))]),
                  ns(choices=[ns(finish_reason="stop", message=ns(content=None, refusal="  "))])]
     def replay(calls, reason="stop"):
@@ -424,8 +424,9 @@ def test_replayed_refusal_reads_model_extra_and_ignores_malformed_payloads(caplo
 
     malformed.extend([replay([None]), replay([ns(function=ns())]), replay(42)])
     filtered = replay([None], "content_filter")
+    upper = replay([], "CONTENT_FILTER")
     mixed = replay([None, ns(function=ns(name="todo"))])
-    for response, kind in [(refusing, "refusal"), (filtered, "refusal"), (mixed, "tool"),
+    for response, kind in [(refusing, "refusal"), (filtered, "refusal"), (upper, "refusal"), (mixed, "tool"),
                            *((m, None) for m in malformed)]:
         agent = _Agent(session_id="s")
         timing = api_timing_start(agent)
@@ -434,6 +435,36 @@ def test_replayed_refusal_reads_model_extra_and_ignores_malformed_payloads(caplo
             assert _StreamingCall._replay_final_response(call, response) is response
         assert timing.get("first_kind") == kind, response
     assert not [r for r in caplog.records if "timing diagnostic" in r.getMessage()]
+
+
+@pytest.mark.parametrize("finish", ["tool_calls", "content_filter"])
+def test_replayed_text_blocks_precede_tool_or_filter(tmp_path, monkeypatch, finish):
+    from agent.chat_completion_helpers import _StreamingCall
+    from agent.stream_diag import api_timing_start
+    agent = _agent(tmp_path, monkeypatch)
+    try:
+        deltas = []
+        agent.stream_delta_callback = deltas.append
+        call = _StreamingCall.__new__(_StreamingCall)
+        call.agent = agent
+        monkeypatch.setattr(call, "_fire_first_delta", lambda: None)
+        blocks = [{"type": "text", "text": part} for part in ("par", "tial")]
+        tools = [SimpleNamespace(function=SimpleNamespace(name="todo"))] if finish == "tool_calls" else None
+        message = SimpleNamespace(content=blocks, tool_calls=tools)
+        timing = api_timing_start(agent)
+        call._replay_final_response(SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason=finish)]))
+        assert timing.get("first_kind") == "text"
+        assert deltas == ["partial"]
+    finally:
+        agent.close()
+
+
+def test_missing_choices_still_fails_replay_so_the_original_5xx_can_retry():
+    from agent.chat_completion_helpers import _StreamingCall
+    call = _StreamingCall.__new__(_StreamingCall)
+    call.agent = _Agent(session_id="s")
+    with pytest.raises(AttributeError, match="choices"):
+        call._replay_final_response(SimpleNamespace())
 
 
 def test_a_mixed_text_and_tool_5xx_probe_reply_keeps_text_first(fake_llm, caplog):

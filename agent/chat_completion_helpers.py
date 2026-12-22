@@ -3121,8 +3121,9 @@ class _StreamingCall(StreamingWaitMonitor):
 
     def _replay_final_response(self, final_response):
         """Replay a completed chat response's reasoning/content as deltas; a tool call or refusal is first output too."""
-        choices = getattr(final_response, "choices", None)
-        message = getattr(choices[0] if isinstance(choices, (list, tuple)) and choices else None, "message", None)
+        choices = final_response.choices  # missing choices must still fail replay and preserve the original 5xx
+        choice = choices[0] if isinstance(choices, (list, tuple)) and choices else None
+        message = getattr(choice, "message", None)
         if message is not None:
             reasoning_text = getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None)
             if reasoning_text is None and isinstance(getattr(message, "model_extra", None), dict):
@@ -3130,16 +3131,16 @@ class _StreamingCall(StreamingWaitMonitor):
             if isinstance(reasoning_text, str) and reasoning_text:
                 self._emit_reasoning(reasoning_text)
             content = getattr(message, "content", None)
-            if isinstance(content, str) and content:
+            if isinstance(content, (str, list)) and (text := flatten_message_text(content, sep="")):
                 self._fire_first_delta()
-                self.agent._fire_stream_delta(content)  # not _emit_text: deltas_were_sent stays False here
+                self.agent._fire_stream_delta(text)  # not _emit_text: deltas_were_sent stays False here
         if stream_writer_superseded(self.agent):  # a newer attempt owns the sink: fenced like the deltas above
             return final_response
         note_replayed_tool(self.agent, getattr(message, "tool_calls", None))  # earlier text/reasoning wins
         refusal = _attr_or_model_extra(message, "refusal")  # the stream's ``delta.refusal``
         if isinstance(refusal, str) and refusal.strip():
             note_first_output(self.agent, "refusal")
-        note_refusal(self.agent, response=final_response)  # a content_filter finish, as the stream's finish reason
+        note_refusal(self.agent, stop_reason=_normalize_finish_reason(getattr(choice, "finish_reason", None)))
         return final_response
 
     @staticmethod
