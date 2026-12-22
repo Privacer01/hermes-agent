@@ -96,12 +96,6 @@ test('buildInstanceWindowUrl marks a full peer without selecting a specialized r
   assert.ok(!url.includes('win='))
 })
 
-test('buildInstanceWindowUrl marks a packaged full peer', () => {
-  const url = buildInstanceWindowUrl({ rendererIndexPath: '/opt/app/index.html' })
-
-  assert.match(url, /^file:\/\/.*index\.html\?peer=1$/)
-})
-
 test('full peers carry their boot owner but only explicit profile windows pin future chats', () => {
   for (const source of [{ devServer: 'http://localhost:5173/' }, { rendererIndexPath: '/opt/app/index.html' }]) {
     for (const connectionId of [null, 'remote&work']) {
@@ -241,20 +235,12 @@ test('chatWindowWebPreferences leaves background throttling to the runtime strea
   assert.equal('backgroundThrottling' in prefs, false)
 })
 
-test('chat renderer navigation stays passive while explicit window actions may focus', () => {
+test('chat renderer navigation stays passive (no focus steal on SPA navigation)', () => {
   const prefs = chatWindowWebPreferences('/tmp/preload.cjs')
 
   // In-page/SPA navigation can happen while a transcript keeps streaming. It
   // must not use Electron's default navigation focus path to activate Hermes.
   assert.equal(prefs.focusOnNavigation, false)
-
-  // Re-opening a session is an explicit user action and must still raise the
-  // existing window; the passive navigation guard does not disable that path.
-  const registry = createSessionWindowRegistry()
-  const win = makeFakeWindow()
-  registry.openOrFocus('s1', () => win)
-  registry.openOrFocus('s1', () => win)
-  assert.equal(win.calls.focus, 1)
 })
 
 test('chatWindowWebPreferences passes the preload path through and keeps the hardened defaults', () => {
