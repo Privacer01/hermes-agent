@@ -345,8 +345,7 @@ def test_print_update_completion_carries_branch_and_sha(
 def _patch_update_flow(monkeypatch, repo, run_real_git=True):
     """Point _cmd_update_impl at the real repo and neuter the long tail.
 
-    Matches the monkeypatch surface of test_update_head_moved_gate.py, but
-    keeps REAL subprocess.run so the git plumbing runs against the fixture
+    Keeps REAL subprocess.run so the git plumbing runs against the fixture
     repo (the whole point of these regressions).
     """
     monkeypatch.setattr(hermes_main, "PROJECT_ROOT", repo)
