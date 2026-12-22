@@ -215,7 +215,8 @@ class TestComplexityProof:
                 return real_loads(*a, **kw)
             return wrapper
 
-        # linear — each unique string loaded exactly once, ever
+        # Linear: each unique string loaded exactly once, ever (the pre-fix
+        # loop loaded K(K+1)/2 times over a K-iteration session).
         new_counter = [0]
         monkeypatch.setattr(json, "loads", counting_loads(new_counter))
         for k in range(1, n + 1):
