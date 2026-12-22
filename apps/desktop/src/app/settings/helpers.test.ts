@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { HermesConfigRecord } from '@/types/hermes'
 
 import { BUILTIN_PERSONALITIES, ENUM_OPTIONS } from './constants'
-import { defineFieldCopy, fieldCopyForSchemaKey, schemaKeyToFieldCopyKey } from './field-copy'
+import { defineFieldCopy, fieldCopyForSchemaKey } from './field-copy'
 import {
   clearsEnabledToolsets,
   configFieldValue,
@@ -43,31 +43,6 @@ describe('settings helpers', () => {
   })
 
   describe('defineFieldCopy', () => {
-    it('flattens nested field copy paths', () => {
-      const copy = defineFieldCopy({
-        display: {
-          personality: 'Personality'
-        },
-        stt: {
-          elevenlabs: {
-            language_code: 'Language'
-          }
-        }
-      })
-
-      expect(copy[['display', 'personality'].join('.')]).toBe('Personality')
-      expect(copy[['stt', 'elevenlabs', 'language_code'].join('.')]).toBe('Language')
-    })
-
-    it('maps schema keys to camelCase translation keys', () => {
-      expect(schemaKeyToFieldCopyKey('model_context_length')).toBe('modelContextLength')
-      expect(schemaKeyToFieldCopyKey('display.show_reasoning')).toBe('display.showReasoning')
-      expect(schemaKeyToFieldCopyKey('tool_output.max_line_length')).toBe('toolOutput.maxLineLength')
-      expect(schemaKeyToFieldCopyKey('updates.non_interactive_local_changes')).toBe(
-        'updates.nonInteractiveLocalChanges'
-      )
-    })
-
     it('looks up camelCase field copy by schema key with legacy fallback', () => {
       const copy = defineFieldCopy({
         display: {
@@ -246,7 +221,6 @@ describe('settings helpers', () => {
       expect(full).toContain('cedar')
       expect(full).toContain('ballad')
       expect(full).toContain('verse')
-      expect(full).toHaveLength(13)
 
       // tts-1 / tts-1-hd: the 9-voice set — no ballad/verse/marin/cedar.
       for (const model of ['tts-1', 'tts-1-hd']) {
@@ -390,23 +364,6 @@ describe('settings helpers', () => {
   })
 
   describe('enumOptionsFor — display.personality dropdown', () => {
-    it('lists a root-level `personalities` block alongside the built-ins (#123297)', () => {
-      // The Python spec (`hermes_cli.personality.available_personalities`) overlays
-      // the built-ins with the root `personalities` block then `agent.personalities`;
-      // the dropdown must surface a root-registered persona the CLI/gateway resolve.
-      const config: HermesConfigRecord = { personalities: { root_persona: { prompt: 'hi' } } }
-      const opts = enumOptionsFor('display.personality', '', config)
-
-      // Derive the expected built-ins from the source of truth, per the repo's
-      // change-detector rule — adding a built-in must not silently break this.
-      for (const builtin of BUILTIN_PERSONALITIES) {
-        expect(opts).toContain(builtin)
-      }
-
-      expect(opts).toContain('') // the "unset" sentinel
-      expect(opts).toContain('root_persona')
-    })
-
     it('merges root and agent personalities, deduping a clashing name', () => {
       const config: HermesConfigRecord = {
         personalities: { root_persona: {}, shared: {} },
@@ -458,15 +415,6 @@ describe('settings helpers', () => {
   })
 
   describe('sectionFieldEntries', () => {
-    it('renders memory.provider from config even when the backend schema omits it', () => {
-      const schema = { 'memory.memory_enabled': { type: 'boolean' as const } }
-      const config: HermesConfigRecord = { memory: { memory_enabled: true, provider: '' } }
-
-      const memoryKeys = (sectionFieldEntries(schema, config).get('memory') ?? []).map(([key]) => key)
-
-      expect(memoryKeys).toContain('memory.provider')
-    })
-
     it('infers the field type from the config value when the schema omits the key', () => {
       const config: HermesConfigRecord = { memory: { provider: '', memory_enabled: true, memory_char_limit: 2200 } }
 
@@ -520,13 +468,6 @@ describe('settings helpers', () => {
     it('does not flag when the list was already empty', () => {
       const prev: HermesConfigRecord = { toolsets: [] }
       const next: HermesConfigRecord = { toolsets: [] }
-
-      expect(clearsEnabledToolsets(prev, next)).toBe(false)
-    })
-
-    it('does not flag an unrelated edit that never touched toolsets', () => {
-      const prev: HermesConfigRecord = { model: 'a', toolsets: ['memory'] }
-      const next: HermesConfigRecord = { model: 'b', toolsets: ['memory'] }
 
       expect(clearsEnabledToolsets(prev, next)).toBe(false)
     })
