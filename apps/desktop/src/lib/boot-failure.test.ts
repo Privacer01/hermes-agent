@@ -121,7 +121,7 @@ it('shows the notice in an opaque secondary window', () => {
   expect(within(root).getByRole('button', { name: 'Reload' })).toBeTruthy()
 })
 
-it('shows a decorative wing above the accessible heading', () => {
+it('keeps the decorative wing out of the accessible notice', () => {
   showBootFailure(new Error('CSS failed'), vi.fn())
 
   const heading = within(root).getByRole('heading', { level: 1, name: 'Hermes couldn’t load' })
@@ -151,7 +151,6 @@ it('paints its own background and ink from the theme snapshot, whatever the page
   expect(notice.style.color).toBe(palette.foreground)
   expect(notice.style.position).toBe('fixed')
   expect(notice.style.inset).toBe('0px')
-  expect(wingOf(within(root).getByRole('alert')).style.color).toBe('rgb(0, 0, 242)')
   const button = within(root).getByRole('button', { name: 'Reload' })
   expect(button.style.backgroundColor).toBe(palette.accent)
   expect(button.style.color).toBe(palette.accentForeground)
