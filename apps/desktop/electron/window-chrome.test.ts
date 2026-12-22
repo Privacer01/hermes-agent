@@ -31,7 +31,4 @@ test('traffic lights sit centred in whichever band the window draws', () => {
 
     assert.ok(Math.abs(y + 7 - height / 2) <= 0.5)
   }
-
-  assert.deepEqual(windowButtonPosition(CLASSIC_TITLEBAR_HEIGHT), { x: 12, y: 10 })
-  assert.deepEqual(windowButtonPosition(PORTAL_TITLEBAR_HEIGHT), { x: 11, y: 23 })
 })

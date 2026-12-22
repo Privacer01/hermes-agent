@@ -412,8 +412,6 @@ test('pins the checked target during apply even after R2 advances, and never aut
 
 test('in-place retirement resolves with the receiver kind and routes through the normal apply path, never the migration machinery', async (): Promise<void> => {
   const f = await retiredFixture('in-place')
-  let retirementChecks = 0
-  let retirementApplies = 0
   const nativeCalls: string[] = []
 
   const resolver = new ChannelResolver({ build: f.build, platform: 'darwin', arch: 'arm64', signer: 'ABCDE12345' })
@@ -454,13 +452,10 @@ test('in-place retirement resolves with the receiver kind and routes through the
   // Ordinary apply path runs the native strategy, not applyRetirement.
   expect(await strategy.apply()).toMatchObject({ ok: true, handedOff: true })
   expect(nativeCalls).toEqual([`check:${'c'.repeat(32)}`, 'apply'])
-  expect(retirementChecks).toBe(0)
-  expect(retirementApplies).toBe(0)
 })
 
 test('discontinued retirement surfaces the notice and never downloads or applies', async (): Promise<void> => {
   const f = await retiredFixture('discontinued')
-  const migrationCalls: string[] = []
 
   const resolver = new ChannelResolver({ build: f.build, platform: 'darwin', arch: 'arm64', signer: 'ABCDE12345' })
   const result = await resolver.resolve()
@@ -484,8 +479,6 @@ test('discontinued retirement surfaces the notice and never downloads or applies
   const status = await strategy.check()
   expect(status.updateAvailable).toBeUndefined()
   expect(status.retirement).toMatchObject({ state: 'discontinued', destination: 'stable', version: '1.2.3' })
-  // Neither the migration host nor the native updater was consulted.
-  expect(migrationCalls).toEqual([])
 
   // Only channel records and the pinned manifest were read — no artifact fetch.
   for (const request of f.requests) {
@@ -494,24 +487,6 @@ test('discontinued retirement surfaces the notice and never downloads or applies
 
   expect(f.requests).not.toContain('/releases/channel-builds/cccccccccccccccccccccccccccccccc/darwin/Hermes.zip')
   // The ordinary apply path refuses rather than downloading.
-  expect(await strategy.apply()).toMatchObject({ ok: false })
-})
-
-test('discontinued retirement never consults the migration callbacks; the apply path is refused', async (): Promise<void> => {
-  const f = await retiredFixture()
-
-  const strategy = new ChannelStrategy({
-    resolver: new ChannelResolver({ build: f.build, platform: 'darwin', arch: 'arm64', signer: 'ABCDE12345' }),
-    build: f.build,
-    mechanism: 'electron-updater',
-    nativeFactory: (): never => {
-      throw new Error('Not a same-identity update')
-    }
-  })
-
-  const status = await strategy.check()
-  expect(status.updateAvailable).toBeUndefined()
-  expect(status.retirement).toMatchObject({ state: 'discontinued', destination: 'stable' })
   expect(await strategy.apply()).toMatchObject({ ok: false })
 })
 

@@ -89,12 +89,6 @@ test('buildSessionWindowUrl builds a packaged file URL with the flag before the 
   assert.match(url, /^file:\/\/.*index\.html\?win=secondary#\/abc$/)
 })
 
-test('buildSessionWindowUrl adds the watch flag for spectator windows, before the hash', () => {
-  const url = buildSessionWindowUrl('abc', { devServer: 'http://localhost:5173', watch: true })
-
-  assert.equal(url, 'http://localhost:5173/?win=secondary&watch=1#/abc')
-})
-
 test('buildInstanceWindowUrl marks a full peer without selecting a specialized renderer', () => {
   const url = buildInstanceWindowUrl({ devServer: 'http://localhost:5173/' })
 

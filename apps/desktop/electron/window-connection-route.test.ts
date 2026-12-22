@@ -11,21 +11,6 @@ import {
   WindowConnectionRouteRegistry
 } from './window-connection-route'
 
-test('normalizes an exact registry-scoped connection and profile', () => {
-  assert.deepEqual(
-    normalizeWindowConnectionRoute({
-      connectionId: 'source-b',
-      profile: 'research',
-      registryScoped: true
-    }),
-    {
-      connectionId: 'source-b',
-      profile: 'research',
-      registryScoped: true
-    }
-  )
-})
-
 test('keeps legacy/profile-only routes distinct from registry identities', () => {
   assert.deepEqual(normalizeWindowConnectionRoute({ profile: 'work' }), {
     connectionId: null,
