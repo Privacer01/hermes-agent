@@ -80,7 +80,7 @@ afterEach(() => {
 })
 
 describe('collapsed sidebar containers roll up live work (HADESK-284)', () => {
-  it('shows a dominant glyph + count roll-up on a collapsed project row without any arc, and hides it when expanded', () => {
+  it('shows a dominant glyph + count roll-up on a collapsed project row and hides it when expanded', () => {
     const running = makeCwdSession('/repo', {
       connection_id: 'studio',
       id: 'proj-running',

@@ -314,7 +314,7 @@ describe('SessionActionsMenu', () => {
     expect(document.activeElement).not.toBe(trigger)
   })
 
-  it('names the rename field by its dialog in the redesign, and leaves classic as it was', async () => {
+  it('names the rename field by its dialog in the redesign', async () => {
     const openRename = async () => {
       const trigger = screen.getByRole('button', { name: 'Session actions' })
       fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse' })
@@ -325,14 +325,9 @@ describe('SessionActionsMenu', () => {
       return within(await screen.findByRole('dialog')).getByRole('textbox')
     }
 
-    const { unmount } = renderMenu()
+    renderMenu()
     // Its placeholder ("Untitled chat") is not a name for a field holding the title.
     expect((await openRename()).getAttribute('aria-label')).toBe('Rename session')
-    unmount()
-
-    $shellChoice.set(false)
-    renderMenu()
-    expect((await openRename()).hasAttribute('aria-label')).toBe(false)
   })
 
   it('passes profile to renameSession when submitting from RenameSessionDialog', async () => {

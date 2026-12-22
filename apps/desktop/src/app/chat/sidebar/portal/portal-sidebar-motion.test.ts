@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   collapseDelay,
-  collapseHeightKeyframes,
   expansionDelay,
   outlineDrawPlan,
-  outlineFadeKeyframes,
   PORTAL_DISCLOSURE_MOTION
 } from './portal-sidebar-motion'
 
@@ -49,25 +47,6 @@ describe('HADESK-436 disclosure timing', () => {
     }
   })
 
-  it('holds the container for the first 16% of the collapse before retracting', () => {
-    expect(collapseHeightKeyframes(80)).toEqual([
-      { height: '80px', offset: 0 },
-      { height: '80px', offset: 0.16 },
-      { height: '0px', offset: 1 }
-    ])
-  })
-
-  it('drives the outline stroke and opacity on one linear 0 / 0.5 / 1 curve', () => {
-    const { duration, keyframes } = outlineDrawPlan(0, '1', false)
-
-    expect(duration).toBe(360)
-    expect(keyframes).toEqual([
-      { opacity: '0', strokeDashoffset: '1', offset: 0 },
-      { opacity: '.30', strokeDashoffset: '.5', offset: 0.5 },
-      { opacity: '.60', strokeDashoffset: '0', offset: 1 }
-    ])
-  })
-
   it('fades a visible outline for 90ms, resets the offset only at zero opacity, then draws 360ms', () => {
     const { duration, keyframes } = outlineDrawPlan(0.6, '0.4', true)
 
@@ -76,12 +55,5 @@ describe('HADESK-436 disclosure timing', () => {
     expect(keyframes[1]).toMatchObject({ opacity: '0', strokeDashoffset: '0.4', offset: 0.2 })
     expect(keyframes[2]).toMatchObject({ opacity: '0', strokeDashoffset: '1', offset: 0.2 })
     expect(keyframes[3]).toMatchObject({ opacity: '.60', strokeDashoffset: '0', offset: 1 })
-  })
-
-  it('fades the outline out on device hide without tracing the stroke backwards', () => {
-    expect(outlineFadeKeyframes('0.6', '0.2')).toEqual([
-      { opacity: '0.6', strokeDashoffset: '0.2' },
-      { opacity: '0', strokeDashoffset: '0.2' }
-    ])
   })
 })

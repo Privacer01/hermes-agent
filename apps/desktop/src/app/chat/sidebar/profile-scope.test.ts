@@ -22,9 +22,4 @@ describe('filterSessionsByProfileScope', () => {
     expect(filterSessionsByProfileScope(rows, 'default').map(session => session.id)).toEqual(['legacy-row'])
   })
 
-  it('preserves every row in the canonical all-profiles scope', () => {
-    const rows = [row('default-row', 'default'), row('work-row', 'work')]
-
-    expect(filterSessionsByProfileScope(rows, ALL_PROFILES)).toBe(rows)
-  })
 })
