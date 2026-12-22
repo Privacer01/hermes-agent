@@ -195,7 +195,6 @@ def test_update_fence_follows_update_lock_judgement(tmp_path, monkeypatch):
 
 @pytest.mark.platforms("linux")
 def test_unmanaged_child_uses_explicit_home_and_survives_launcher_exit(tmp_path, monkeypatch):
-    from hermes_cli import gateway_runtime_start as start
     home = tmp_path / "profile"
     home.mkdir(mode=0o700)
     witness = home / "child.json"

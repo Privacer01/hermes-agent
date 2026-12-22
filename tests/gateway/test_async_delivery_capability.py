@@ -24,7 +24,6 @@ import pytest
 from gateway.session_context import (
     async_delivery_supported,
     clear_session_vars,
-    get_session_env,
     reset_session_vars,
     set_session_vars,
 )

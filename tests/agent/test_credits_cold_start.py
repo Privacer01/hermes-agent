@@ -6,7 +6,7 @@ at session open, not only after the first inference header.
 """
 import time
 
-from agent.credits_tracker import CreditsState, evaluate_credits_notices
+from agent.credits_tracker import CreditsState
 
 
 def _state(**kw) -> CreditsState:

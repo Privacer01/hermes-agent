@@ -7,7 +7,6 @@ import io
 import json
 import logging
 import threading
-import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -15,7 +14,6 @@ import pytest
 
 import run_agent
 from run_agent import AIAgent
-from agent import tool_executor
 from agent.error_classifier import FailoverReason
 from agent.memory_manager import MemoryManager
 from tests.agent import test_run_agent as _base

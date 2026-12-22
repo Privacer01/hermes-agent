@@ -11,7 +11,6 @@ from agent.auxiliary_client import (
     call_llm,
     async_call_llm,
     _acquire_sync_aux_semaphore,
-    _acquire_async_aux_semaphore,
     _get_task_max_concurrency,
     _reset_aux_semaphores,
 )

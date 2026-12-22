@@ -20,7 +20,6 @@ Pure unit tests: no socket, no websockets dependency.
 
 from __future__ import annotations
 
-from gateway.platforms.event import MessageType
 from gateway.relay.ws_transport import _event_from_wire
 
 

@@ -128,7 +128,7 @@ class TestHashedStorage:
         """Stored entries must have 'hash' and 'salt', never the plaintext code."""
         with patch("gateway.pairing.PAIRING_DIR", tmp_path):
             store = PairingStore()
-            code = store.generate_code("telegram", "user1", "Alice")
+            store.generate_code("telegram", "user1", "Alice")
             raw = json.loads(
                 (tmp_path / "telegram-pending.json").read_text(encoding="utf-8")
             )

@@ -316,7 +316,6 @@ def test_self_suspend_available_needs_identity_and_socket():
 
 from gateway.scale_to_zero import (
     SLEEP_URL_ENV,
-    brokered_sleep_url,
     request_brokered_suspend,
     suspend_available,
 )

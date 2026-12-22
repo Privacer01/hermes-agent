@@ -1,7 +1,6 @@
 from io import StringIO
 
 from rich.console import Console
-from rich.markdown import Markdown
 
 from cli import _render_final_assistant_content
 

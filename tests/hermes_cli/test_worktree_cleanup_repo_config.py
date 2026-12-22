@@ -7,7 +7,6 @@ repository with real ``git``; ``core.hooksPath`` points at hooks that touch mark
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 from pathlib import Path
