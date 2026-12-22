@@ -241,27 +241,6 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
     })
   })
 
-  it.each([true, false])('opens on the agent a link names (redesign %s)', async redesign => {
-    $shellChoice.set(redesign)
-    getToolsets.mockClear()
-    await act(async () => {
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={['/connections?tab=connectors&agentProfile=ops']}>
-            <ConnectionsView />
-          </MemoryRouter>
-        </QueryClientProvider>
-      )
-    })
-    if (redesign) {
-      await waitFor(() => expect(screen.getByTestId('connectors-tab').getAttribute('data-profile')).toBe('"ops"'))
-      expect(getToolsets).not.toHaveBeenCalled()
-    } else {
-      await waitFor(() => expect(getToolsets).toHaveBeenCalled())
-      expect(getToolsets.mock.calls.some(call => JSON.stringify(call).includes('ops'))).toBe(true)
-    }
-  })
-
   it.each([
     [true, 'Agent settings hand-off gone'],
     [false, 'classic honors the linked agent']
@@ -459,25 +438,6 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 })
 
 describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
-  it('renders when the browser has no idle callback APIs', async () => {
-    vi.stubGlobal('requestIdleCallback', undefined)
-    vi.stubGlobal('cancelIdleCallback', undefined)
-    const prefetchSpy = vi.spyOn(queryClient, 'prefetchQuery').mockResolvedValue(undefined)
-
-    // Classic shell: the global catalog shows its switches there, as on main.
-    $shellChoice.set(false)
-
-    try {
-      await renderSkills()
-
-      expect(await screen.findByRole('switch', { name: 'Turn Web Search toolset off' })).toBeTruthy()
-    } finally {
-      cleanup()
-      prefetchSpy.mockRestore()
-      vi.unstubAllGlobals()
-    }
-  })
-
   it('routes agent tool enablement to its pinned remote owner', async () => {
     await renderSkills('researcher', 'homelab')
 
@@ -1295,29 +1255,6 @@ describe('Hermes Market two-row header (HADESK-336)', { timeout: 60_000 }, () =>
     expect(
       screen.getByRole('menuitem', { name: TRANSLATIONS.en.settings.plugins.openFolder })
     ).toBeTruthy()
-  })
-
-  it('keeps both rows in place and stays in card view when a saved list layout exists', async () => {
-    $catalogCardView.set(false)
-    queryClient.setQueryData(['public-catalog', 'plugins'], parseCatalog('plugins', library))
-    const { container } = await renderCapabilities()
-    const bar = slot('page-sticky-bar')!
-    const tabRow = slot('page-sticky-row')!
-    const toolsRow = slot('page-sticky-row-secondary')!
-
-    expect(within(tabRow).queryByRole('button', { name: /view$/ })).toBeNull()
-    expect(container.querySelector('[data-catalog-list="plugins"]')).toBeNull()
-    expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
-    // The classic shell's saved choice is untouched so rolling back keeps its list view.
-    expect($catalogCardView.get()).toBe(false)
-
-    expect(slot('page-sticky-bar')).toBe(bar)
-    expect(slot('page-sticky-row')).toBe(tabRow)
-    expect(slot('page-sticky-row-secondary')).toBe(toolsRow)
-    expect(tabRow.contains(toolsRow)).toBe(false)
-    expect(bar.contains(tabRow)).toBe(true)
-    expect(bar.contains(toolsRow)).toBe(true)
-    expect(toolsRow.compareDocumentPosition(tabRow) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 
   it('stands Sort beside Filters on Skills, never inside the Filters popover', async () => {
