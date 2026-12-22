@@ -195,3 +195,38 @@ def test_probe_summary_only_block_is_not_text_before_a_tool_call(fake_llm, caplo
     result, visible, _, line = _probe_turn(fake_llm, caplog, message, "tool_calls", Text(text="done", chunk_chars=64))
     assert "recap" not in visible and not _assistant_rows(result)[0].get("content"), visible
     assert " first_output=tool " in line, line
+
+
+_REFUSAL = "I can't help with that."
+
+
+@pytest.mark.parametrize("content", [[{"type": "text", "text": "partial"}], "   "], ids=["blocks", "blank-string"])
+def test_probe_content_the_transport_replaces_with_a_refusal_is_not_replayed(fake_llm, caplog, content):
+    """List (or blank) content beside a structured refusal and no tool call: intake keeps only the refusal, so
+    the replay shows none of the content and the refusal is the probe's first output."""
+    result, visible, _, line = _probe_turn(fake_llm, caplog, {"content": content, "refusal": _REFUSAL}, "stop")
+    assert " first_output=refusal " in line, line
+    assert "partial" not in visible and not visible.strip(), visible
+    assert all("partial" not in (m.get("content") or "") for m in _assistant_rows(result)), _assistant_rows(result)
+    assert _REFUSAL in (result["final_response"] or ""), result["final_response"]
+
+
+def test_probe_list_text_beside_a_refusal_and_a_tool_call_stays_visible(fake_llm, caplog):
+    """A kept tool call stops the refusal promotion: the text blocks are the stored content and the first output."""
+    from tests.fakes.fake_llm_provider import Text
+    message = {"content": [{"type": "text", "text": "partial"}], "refusal": _REFUSAL, "tool_calls": _TODO}
+    result, visible, _, line = _probe_turn(fake_llm, caplog, message, "tool_calls", Text(text="done", chunk_chars=64))
+    tool_row = next(m for m in _assistant_rows(result) if m.get("tool_calls"))
+    assert tool_row["content"] == "partial" and visible.startswith("partial"), (tool_row, visible)
+    assert result["final_response"] == "done" and " first_output=text " in line, line
+
+
+def test_probe_google_thought_beside_a_refusal_stays_reasoning_before_the_refusal(fake_llm, caplog):
+    """A thought-flagged list reply with a refusal: the thought is reasoning (shown first), the refusal the answer.
+    A refused turn is never persisted (``turn_truncation`` refusal path), so history must not carry either."""
+    message = {"content": [{"type": "text", "text": "secret plan"}], "refusal": _REFUSAL, "extra_content": _THOUGHT}
+    result, visible, thoughts, line = _probe_turn(fake_llm, caplog, message, "stop")
+    assert "secret" not in visible and thoughts == "secret plan", (visible, thoughts)
+    assert _REFUSAL in (result["final_response"] or "") and "secret" not in result["final_response"]
+    assert not _assistant_rows(result), _assistant_rows(result)
+    assert " first_output=reasoning " in line, line

@@ -260,12 +260,15 @@ def bind_turn_trace(agent: Any) -> Optional[TurnTrace]:
 _REFUSAL_STOPS = frozenset({"refusal", "content_filter", "content_filtered", "guardrail_intervened"})
 
 
+def has_kept_tool_call(calls: Any) -> bool:
+    """Match ChatCompletionsTransport: a call without a function name is discarded."""
+    return isinstance(calls, (list, tuple)) and any(
+        getattr(getattr(call, "function", None), "name", None) is not None for call in calls)
+
+
 @_best_effort()
 def note_replayed_tool(agent: Any, calls: Any) -> None:
-    """Match ChatCompletionsTransport: a call without a function name is discarded."""
-    if isinstance(calls, (list, tuple)) and any(
-        getattr(getattr(call, "function", None), "name", None) is not None for call in calls
-    ):
+    if has_kept_tool_call(calls):
         note_first_output(agent, "tool")
 
 

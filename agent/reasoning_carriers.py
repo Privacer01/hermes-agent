@@ -104,7 +104,10 @@ def replay_message_parts(message: Any) -> tuple[str, str]:
     """``(visible text, reasoning)`` a completed reply replays as deltas. Text is decoded exactly as final
     intake stores the answer (``coerce_content_text``), so the replay never shows text history lacks. A Google
     thought-flagged reply is moved IN PLACE onto the message's reasoning field (after its own reasoning) with
-    ``content`` cleared, as the live stream files it, so the thought never becomes the answer or history."""
+    ``content`` cleared, as the live stream files it, so the thought never becomes the answer or history.
+    Content the transport replaces with a structured refusal is never replayed as text."""
+    from agent.stream_diag import has_kept_tool_call
+    from agent.transports.chat_completions import _attr_or_model_extra, refusal_replaces_content
     from agent.turn_response_intake import coerce_content_text
 
     name, reasoning = _replay_reasoning(message)
@@ -115,6 +118,9 @@ def replay_message_parts(message: Any) -> tuple[str, str]:
         reasoning += text
         setattr(message, name, reasoning)
         message.content = None
+        return "", reasoning
+    if refusal_replaces_content(content, _attr_or_model_extra(message, "refusal"),
+                                has_kept_tool_call(getattr(message, "tool_calls", None))):
         return "", reasoning
     return text, reasoning
 
