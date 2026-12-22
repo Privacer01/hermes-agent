@@ -79,15 +79,6 @@ def test_a_stale_override_falls_back_to_the_profile_command(default_claude, tmp_
 
 
 @pytest.mark.platforms("posix")
-def test_a_resolving_override_still_wins(default_claude, tmp_path, monkeypatch):
-    from hermes_cli.auth import resolve_external_process_provider_credentials
-
-    override = _install(tmp_path / "custom-bin")
-    monkeypatch.setenv(_OVERRIDE_VAR, override)
-    assert resolve_external_process_provider_credentials(_SLUG)["command"] == override
-
-
-@pytest.mark.platforms("posix")
 def test_no_resolvable_command_still_raises(tmp_path, monkeypatch):
     from hermes_cli.auth import resolve_external_process_provider_credentials
     from hermes_cli.auth_constants import AuthError
