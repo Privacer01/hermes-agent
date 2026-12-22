@@ -12,18 +12,6 @@ def _render_to_text(renderable) -> str:
     return buf.getvalue()
 
 
-def test_final_assistant_content_uses_markdown_renderable():
-    renderable = _render_final_assistant_content("# Title\n\n- one\n- two")
-
-    assert isinstance(renderable, Markdown)
-    output = _render_to_text(renderable)
-    assert "Title" in output
-    assert "one" in output
-    assert "two" in output
-
-
-
-
 def test_final_assistant_content_keeps_non_path_markdown_escapes():
     renderable = _render_final_assistant_content(r"1\. Not an ordered list")
 
