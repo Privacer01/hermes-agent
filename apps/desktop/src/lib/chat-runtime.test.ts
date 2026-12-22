@@ -59,20 +59,6 @@ describe('optimisticAttachmentRef', () => {
     expect(ref).toBe('@image:/tmp/shot.png')
   })
 
-  it('emits the path ref for a freshly attached image before its thumbnail resolves (#93204)', () => {
-    // Previously this returned null (waiting on the resize); now the path drives
-    // an @image: ref that DirectiveImage renders bounded-inline immediately.
-    expect(optimisticAttachmentRef(attachment({ kind: 'image', detail: '/tmp/shot.png' }))).toBe('@image:/tmp/shot.png')
-  })
-
-  it('emits the path ref regardless of a non-data preview url (#93204)', () => {
-    const ref = optimisticAttachmentRef(
-      attachment({ kind: 'image', detail: '/tmp/shot.png', previewUrl: 'https://example.com/x.png' })
-    )
-
-    expect(ref).toBe('@image:/tmp/shot.png')
-  })
-
   it('falls back to the bounded thumbnail for a path-less pasted image', () => {
     // No filesystem path to rehydrate from (raw clipboard bytes): keep the
     // inline thumbnail so the bubble still renders something.

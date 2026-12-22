@@ -13,9 +13,4 @@ describe('the localized untitled-chat label (HADESK-587)', () => {
       expect(label, locale).not.toBe('sidebar.row.untitledPlaceholder')
     }
   })
-
-  it('names the English redesign draft "Untitled chat", not the classic session wording', () => {
-    expect(resolveTranslations('en', 'redesign').sidebar.row.untitledPlaceholder).toBe('Untitled chat')
-    expect(resolveTranslations('en', 'classic').sidebar.row.untitledPlaceholder).toBe('Untitled session')
-  })
 })

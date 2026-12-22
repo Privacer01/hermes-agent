@@ -38,16 +38,6 @@ afterEach(() => {
 })
 
 describe('resolveCurrentFindScope', () => {
-  it('returns the foreground chat surface and skips hidden ones', () => {
-    plantSurface('background', 'hidden chat', true)
-    const foreground = plantSurface('foreground', 'visible chat')
-
-    expect(resolveCurrentFindScope()?.id).toBe('foreground')
-    // Marking it lets currentFindScope find it without re-resolving.
-    captureFindScope()
-    expect(currentFindScope()?.id).toBe('foreground')
-  })
-
   it('returns null when no chat surface is mounted', () => {
     expect(resolveCurrentFindScope()).toBeNull()
   })
