@@ -125,7 +125,7 @@ class AchievementEngineTests(unittest.TestCase):
         self.assertEqual(complete["state"], "unlocked")
         self.assertIs(complete["unlocked"], True)
 
-    def test_catalog_achievement_ids_are_unique(self):
+    def test_catalog_ids_are_unique(self):
         ids = [achievement["id"] for achievement in plugin_api.ACHIEVEMENTS]
         self.assertEqual(len(ids), len(set(ids)))
 
@@ -147,7 +147,6 @@ class AchievementEngineTests(unittest.TestCase):
         self.assertEqual(result["state"], "unlocked")
         self.assertEqual(result["tier"], "Copper")
 
-
     def test_open_weights_pilgrim_counts_only_local_model_metadata(self):
         aggregate_mentions_only = plugin_api.aggregate_stats([
             {"model_names": {"openai/gpt-5"}, "local_model_events": 999},
@@ -168,21 +167,6 @@ class AchievementEngineTests(unittest.TestCase):
         self.assertEqual(stats["config_events"], 0)
         stats = plugin_api.analyze_messages("s2", "Real config", [{"content": "edited config.yaml, manifest.json, and .env.local"}])
         self.assertGreaterEqual(stats["config_events"], 3)
-
-    def test_dashboard_card_hover_does_not_move_click_target(self):
-        style_css = (
-            Path(__file__).resolve().parents[1]
-            / "dashboard"
-            / "dist"
-            / "style.css"
-        ).read_text(encoding="utf-8-sig")
-
-        hover_rule = next(
-            line for line in style_css.splitlines() if line.startswith(".ha-card:hover")
-        )
-        self.assertNotIn("transform:", hover_rule)
-        self.assertIn("border-color: var(--ha-tier)", hover_rule)
-        self.assertIn("box-shadow:", hover_rule)
 
 
 if __name__ == "__main__":

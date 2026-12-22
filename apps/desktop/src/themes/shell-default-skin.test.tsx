@@ -57,11 +57,12 @@ it('keeps an explicit pick in both shells', () => {
   expect(seen?.defaultThemeName).toBe('nous')
 })
 
-it('adds Portal only in the redesign', () => {
+it('offers Portal only in the redesign', () => {
   mount()
   expect(seen?.availableThemes[0]?.name).toBe('portal')
 
   act(() => $shellChoice.set(false))
+  expect(seen?.availableThemes[0]?.name).toBe('nous')
   expect(seen?.availableThemes.map(theme => theme.name)).not.toContain('portal')
 })
 

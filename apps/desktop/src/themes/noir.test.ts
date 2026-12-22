@@ -21,7 +21,7 @@ const expectNeutral = (hex: string) => {
 }
 
 describe('Noir is a true neutral pure-black theme', () => {
-  it('paints dark surfaces with pure black and neutral graphite', () => {
+  it('keeps its dark surfaces neutral', () => {
     const dark = noirTheme.darkColors!
 
     for (const hex of [

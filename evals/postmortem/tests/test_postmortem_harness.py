@@ -5,7 +5,6 @@ a compression-rollover child is excluded, pricing is fitted, and each lane write
 """
 import json
 import sqlite3
-import sys
 import time
 from pathlib import Path
 

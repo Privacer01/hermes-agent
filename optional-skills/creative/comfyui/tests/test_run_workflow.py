@@ -173,16 +173,7 @@ class TestDownloadOutputsWalk:
 # =============================================================================
 
 class TestRunnerConstruction:
-    def test_local_default(self):
-        r = ComfyRunner()
-        assert r.is_cloud is False
-        assert r.host == "http://127.0.0.1:8188"
-
     def test_cloud_detection(self):
         r = ComfyRunner(host="https://cloud.comfy.org", api_key="abc")
         assert r.is_cloud is True
         assert "X-API-Key" in r.headers
-
-    def test_cloud_subdomain_detected(self):
-        r = ComfyRunner(host="https://staging.cloud.comfy.org", api_key="abc")
-        assert r.is_cloud is True

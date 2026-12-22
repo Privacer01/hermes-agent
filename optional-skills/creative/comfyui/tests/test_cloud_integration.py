@@ -43,7 +43,6 @@ class TestCloudEndpointsLive:
             normalized = parse_model_list(data)
             assert len(normalized) == len(data)
 
-
     def test_object_info_paid_tier(self, cloud_key):
         # On free tier, /object_info returns 403 with a recognizable message
         url = resolve_url("https://cloud.comfy.org", "/object_info")
