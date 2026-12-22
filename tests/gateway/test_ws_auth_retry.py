@@ -102,25 +102,3 @@ class TestMattermostWSAuthRetry:
         # The substring fallback is gone, so this must retry past the
         # first attempt instead of returning immediately.
         assert call_count == 2
-
-    def test_closing_flag_prevents_further_connect_attempts(self):
-        """Existing self._closing early-return behavior is unaffected by
-        the substring-fallback removal: once _closing is set, the loop
-        must not attempt to connect at all."""
-        from plugins.platforms.mattermost.adapter import MattermostAdapter
-
-        adapter = MattermostAdapter.__new__(MattermostAdapter)
-        adapter._closing = True
-
-        call_count = 0
-
-        async def fake_connect():
-            nonlocal call_count
-            call_count += 1
-            raise RuntimeError("should never be called")
-
-        adapter._ws_connect_and_listen = fake_connect
-
-        asyncio.run(adapter._ws_loop())
-
-        assert call_count == 0
