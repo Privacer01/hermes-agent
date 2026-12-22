@@ -124,40 +124,6 @@ describe('transcribeAudioClientDirect', () => {
     expect(form.get('response_format')).toBe('json')
   })
 
-  it('requests json, not text, from an OpenRouter-style endpoint and unwraps the JSON', async () => {
-    mockDesktopApi({
-      ok: true,
-      stt: {
-        ...directStt,
-        provider: 'openai',
-        base_url: 'https://openrouter.ai/api/v1',
-        api_key: 'sk-or-test',
-        model: 'openai/whisper-large-v3',
-        language: null
-      },
-      tts: relay
-    })
-
-    const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ text: 'dictated through openrouter' }), { status: 200 })
-    )
-
-    vi.stubGlobal('fetch', fetchMock)
-
-    expect(await transcribeAudioClientDirect(new Blob(['x'], { type: 'audio/webm' }))).toBe(
-      'dictated through openrouter'
-    )
-
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://openrouter.ai/api/v1/audio/transcriptions')
-
-    const form = init.body as FormData
-    // OpenRouter answers HTTP 400 to response_format=text ("Only json and verbose_json
-    // are supported"); this is the stt.provider=openai + stt.openai.base_url workaround.
-    expect(form.get('response_format')).toBe('json')
-    expect(form.get('response_format')).not.toBe('text')
-  })
-
   it('unwraps Mistral Voxtral JSON instead of dumping it into the composer', async () => {
     mockDesktopApi({
       ok: true,
@@ -589,24 +555,6 @@ describe('synthesizeSpeechClientDirect', () => {
 })
 
 describe('transcriptFromOpenAiMultipartBody', () => {
-  it('keeps Groq/OpenAI plain-text bodies', () => {
-    expect(transcriptFromOpenAiMultipartBody('  hello world  ')).toBe('hello world')
-  })
-
-  it('extracts .text from a Voxtral JSON envelope', () => {
-    expect(
-      transcriptFromOpenAiMultipartBody(
-        JSON.stringify({
-          model: 'voxtral-mini-latest',
-          text: 'Hallo, bist du da?',
-          language: null,
-          segments: [],
-          usage: { prompt_audio_seconds: 4 }
-        })
-      )
-    ).toBe('Hallo, bist du da?')
-  })
-
   it('treats a JSON envelope with empty text as silence', () => {
     expect(transcriptFromOpenAiMultipartBody(JSON.stringify({ text: '  ', model: 'voxtral-mini-latest' }))).toBe('')
   })

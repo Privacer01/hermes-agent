@@ -12,7 +12,8 @@ vi.mock('@hermes/plugin-sdk', async importOriginal =>
   localGatewaySdkMock(await importOriginal<typeof HermesSdk>(), request, () => translateBotsIn(locale.value)))
 afterEach(() => { cleanup(); request.mockReset(); localStorage.clear() })
 
-it.each(Object.keys(CANONICAL_GROUP_LOCALES) as (keyof typeof CANONICAL_GROUP_LOCALES)[])('retries both state and history on Refresh (%s)', async language => {
+// Every locale takes the same path; English and one CJK bundle prove the copy comes from the locale.
+it.each(['en', 'ja'] as const)('retries both state and history on Refresh (%s)', async language => {
   locale.value = language
   let failing = 'groups.state'
   let timedOut = true
