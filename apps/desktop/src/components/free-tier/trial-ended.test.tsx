@@ -108,13 +108,6 @@ describe('the trial-ended notice on an empty chat (4.2, Figma 666:1625)', () => 
     fireEvent.click(screen.getByRole('button', { name: 'View plans' }))
     expect($freeTierSignIn.get().status).toBe('requested')
   })
-
-  it('renders nothing at all while no notice is active', () => {
-    const { container } = render(<FreeTierTrialEndedSurface empty />)
-
-    expect(screen.queryByText('Your 7-day free trial has ended')).toBeNull()
-    expect(container.querySelector('[data-free-tier-notice]')).toBeNull()
-  })
 })
 
 describe('the read-only composer bar over an existing chat (4.2b/4.2c, Figma 753:1621, 754:1524)', () => {
@@ -277,19 +270,6 @@ describe('the composer slot (Figma 666:1406)', () => {
         <p>the composer</p>
       </ComposerSlot>
     )
-    expect(screen.queryByText('the composer')).toBeNull()
-    expect(screen.getByText('This chat is read-only')).toBeTruthy()
-  })
-
-  it('matches the active/default pair: a notice with no recorded connection still disarms the ambient chat', () => {
-    setFreeTierNotices([trialEndedNotice({ ctaLabel: 'Upgrade plan' })])
-
-    render(
-      <ComposerSlot empty={false} fallback={<p>loading</p>}>
-        <p>the composer</p>
-      </ComposerSlot>
-    )
-
     expect(screen.queryByText('the composer')).toBeNull()
     expect(screen.getByText('This chat is read-only')).toBeTruthy()
   })

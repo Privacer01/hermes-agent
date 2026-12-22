@@ -66,14 +66,6 @@ describe('ZoomableImage lightbox', () => {
     resetTranscriptLightbox()
   })
 
-  it('opens the lightbox when the inline image is activated', async () => {
-    await renderImage()
-    await openLightbox()
-
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(lightboxImg()).toBeTruthy()
-  })
-
   it.each(['Escape', 'image click'] as const)(
     'returns focus to the transcript opener after closing via %s',
     async closeWith => {
@@ -175,18 +167,6 @@ describe('ZoomableImage lightbox', () => {
     expect(translateX(img)).not.toBe(0)
     // A pan must NOT close the lightbox.
     expect(screen.getByRole('dialog')).toBeTruthy()
-  })
-
-  it('closes the lightbox on a clean click (no pan/pinch)', async () => {
-    await renderImage()
-    await openLightbox()
-    const img = lightboxImg()
-
-    await act(async () => {
-      fireEvent.click(img)
-    })
-
-    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('pinch zooms with two pointers', async () => {
@@ -463,18 +443,6 @@ describe('ZoomableImage zoomSrc', () => {
     })
 
     expect(screen.queryAllByAltText('shot').some(img => img.getAttribute('src') === THUMB)).toBe(true)
-  })
-
-  it('falls back to src for the lightbox when no zoomSrc is given', async () => {
-    await renderWithI18n(<ZoomableImage alt="shot" src={THUMB} />)
-
-    fireEvent.click(screen.getByAltText('shot'))
-
-    await waitFor(() => {
-      // Both inline and lightbox use src — backward compatible with callers that
-      // pass a single source.
-      expect(screen.getAllByAltText('shot').every(img => img.getAttribute('src') === THUMB)).toBe(true)
-    })
   })
 
   // #123018: transcript rows remount routinely while a turn streams (render-

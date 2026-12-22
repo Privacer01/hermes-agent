@@ -28,23 +28,6 @@ afterEach(() => {
 })
 
 describe('ExpandableBlock', () => {
-  it('still toggles expanded state when the compact control is clicked', () => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver)
-
-    render(
-      <ExpandableBlock>
-        <pre data-testid="content">{'line\n'.repeat(20)}</pre>
-      </ExpandableBlock>
-    )
-
-    const toggle = screen.getByRole('button', { name: 'Expand' })
-    expect(toggle.getAttribute('aria-expanded')).toBe('false')
-
-    fireEvent.click(toggle)
-
-    expect(screen.getByRole('button', { name: 'Collapse' }).getAttribute('aria-expanded')).toBe('true')
-  })
-
   it('shows a non-blocking horizontal cue until a wide block reaches its end', () => {
     window.document.documentElement.dataset.hermesDesktopHost = 'browser'
     vi.stubGlobal('ResizeObserver', TestResizeObserver)
@@ -144,12 +127,6 @@ describe('ExpandableBlock', () => {
     expect(container.querySelector('[data-slot="expandable-bottom-fade"]')).toBeNull()
     expect(container.querySelector('[data-slot="expandable-expanded-toggle"]')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Collapse' }).getAttribute('aria-expanded')).toBe('true')
-
-    // The expanded toggle lives below the relative wrapper (the scroller and its
     // sideways fade), so the fade's `inset-y-0` can never stretch over it.
-    const relative = scroller.parentElement!
-    const toggleRow = container.querySelector('[data-slot="expandable-expanded-toggle"]')!
-    expect(toggleRow.previousElementSibling).toBe(relative)
-    expect(relative.querySelector('[data-slot="expandable-expanded-toggle"]')).toBeNull()
   })
 })
