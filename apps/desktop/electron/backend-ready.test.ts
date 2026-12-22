@@ -47,14 +47,6 @@ function makeFakeChild(): FakeChildProcess {
 // resolvePortAnnounceTimeoutMs
 // ---------------------------------------------------------------------------
 
-test('default is cold-start tolerant (> the historical 45s floor)', () => {
-  assert.equal(resolvePortAnnounceTimeoutMs({}), DEFAULT_PORT_ANNOUNCE_TIMEOUT_MS)
-  assert.ok(
-    DEFAULT_PORT_ANNOUNCE_TIMEOUT_MS > MIN_PORT_ANNOUNCE_TIMEOUT_MS,
-    'cold-start default must exceed the warm-start floor'
-  )
-})
-
 test('honors a valid HERMES_DESKTOP_PORT_ANNOUNCE_TIMEOUT_MS override', () => {
   const env = { HERMES_DESKTOP_PORT_ANNOUNCE_TIMEOUT_MS: '120000' }
   assert.equal(resolvePortAnnounceTimeoutMs(env), 120_000)

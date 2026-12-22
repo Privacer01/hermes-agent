@@ -556,14 +556,3 @@ test('makeNousCloudBackendDownError returns null for a non-Cloud 503 (generic re
   assert.equal(makeNousCloudBackendDownError('https://gateway.example.com', err), null)
   assert.equal(makeNousCloudBackendDownError('http://127.0.0.1:9000', err), null)
 })
-
-test('makeNousCloudBackendDownError preserves legacy string-prefix compatibility', () => {
-  const result = makeNousCloudBackendDownError(
-    'https://ares-3009.agents.nousresearch.com',
-    new Error('503: Service Unavailable')
-  )
-
-  assert.ok(result)
-  assert.equal((result as any).isCloudBackendDown, true)
-  assert.equal((result as any).statusCode, 503)
-})

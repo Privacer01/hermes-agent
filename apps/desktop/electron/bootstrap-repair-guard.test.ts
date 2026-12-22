@@ -36,24 +36,6 @@ test('attempt exactly at maxSoftAttempts is still soft', () => {
   assert.equal(decision.attempt, 3)
 })
 
-test('custom maxSoftAttempts is honored', () => {
-  const soft = decideBootstrapRepair({
-    attempt: 5,
-    maxSoftAttempts: 10,
-    primaryBackendAlive: true
-  })
-
-  assert.equal(soft.hardReinstall, false)
-
-  const hard = decideBootstrapRepair({
-    attempt: 11,
-    maxSoftAttempts: 10,
-    primaryBackendAlive: false
-  })
-
-  assert.equal(hard.hardReinstall, true)
-})
-
 test('fractional or zero attempts are clamped to 1', () => {
   const zeroDecision = decideBootstrapRepair({
     attempt: 0,

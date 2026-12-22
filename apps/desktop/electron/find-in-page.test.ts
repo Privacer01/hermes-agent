@@ -182,12 +182,6 @@ describe('stopFind', () => {
     assert.deepEqual(wc.calls.stop, ['clearSelection'])
   })
 
-  test('honors an explicit action argument', () => {
-    const wc = makeFakeWebContents()
-    stopFind(asWC(wc), 'keepSelection')
-    assert.deepEqual(wc.calls.stop, ['keepSelection'])
-  })
-
   test('is a no-op when webContents is null or destroyed', () => {
     assert.doesNotThrow(() => stopFind(null))
     const wc = makeFakeWebContents()

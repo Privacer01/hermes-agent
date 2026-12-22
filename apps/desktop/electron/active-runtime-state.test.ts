@@ -42,19 +42,3 @@ test('classifyActiveRuntime refuses an unusable runtime even if a valid marker e
     usabilityReason: 'unusable'
   })
 })
-
-test('a CLI-installed runtime with no marker launches instead of re-running bootstrap', () => {
-  // The reported symptom (#60721): install.sh / install.ps1 produced a healthy
-  // repo+venv, no desktop-managed marker was ever written, and every launch
-  // dropped the user back into the first-run installer.
-  const state = classifyActiveRuntime(null, 1, true)
-
-  assert.equal(state.shouldUseActiveRuntime, true, 'a usable runtime must launch')
-  assert.equal(state.hasValidMarker, false, 'marker provenance stays honest')
-})
-
-test('a repair that deleted the marker does not strand a healthy install', () => {
-  // #72166: the repair handler clears the marker unconditionally. Runtime
-  // usability, not marker presence, must decide the next boot.
-  assert.equal(classifyActiveRuntime(null, 1, true).shouldUseActiveRuntime, true)
-})

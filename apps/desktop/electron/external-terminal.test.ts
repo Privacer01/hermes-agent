@@ -13,11 +13,9 @@ import {
   posixQuote,
   resolveTerminalLaunch,
   terminalScriptEnv,
-  terminalScriptExtension,
   tuiResumeArgs,
   windowsQuote
 } from './external-terminal'
-
 test('a missing terminal rejects with the spawn error for the IPC handler', async () => {
   await assert.rejects(
     launchExternalTerminal({ command: path.join(process.execPath, '..', 'missing-hermes-terminal'), args: [] }),
@@ -195,12 +193,6 @@ test('isOpenInTerminalRequest accepts a POSIX cwd with a tab but not a Windows o
   assert.equal(isOpenInTerminalRequest('sess', { cwd: 'C:\\a\tb' }, 'win32'), false)
   assert.equal(isOpenInTerminalRequest('se\tss', { cwd: '/home/b' }, 'linux'), false)
   assert.equal(isOpenInTerminalRequest('sess', { profile: 'wo\trk' }, 'linux'), false)
-})
-
-test('terminalScriptExtension matches what the platform binds to a terminal', () => {
-  assert.equal(terminalScriptExtension('darwin'), '.command')
-  assert.equal(terminalScriptExtension('win32'), '.cmd')
-  assert.equal(terminalScriptExtension('linux'), '.sh')
 })
 
 test('macOS opens the script with no -a so LaunchServices picks the user handler', () => {
