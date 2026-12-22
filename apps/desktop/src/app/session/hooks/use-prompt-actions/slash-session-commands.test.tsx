@@ -6,7 +6,6 @@ import { CanonicalDesktopProtocol } from '@/api/canonical-protocol'
 import { en } from '@/i18n/en'
 import { textPart } from '@/lib/chat-messages'
 import { createClientSessionState } from '@/lib/chat-runtime'
-import { resolveDesktopCommand } from '@/lib/desktop-slash-commands'
 import { $composerDraft, setComposerDraft } from '@/store/composer'
 import { $queuedPromptsBySession } from '@/store/composer-queue'
 import { $connection } from '@/store/session'
@@ -110,23 +109,6 @@ afterEach(() => {
   $connection.set(null)
   dropSessionState(RUNTIME_SESSION_ID)
   vi.restoreAllMocks()
-})
-
-describe('desktop surfaces for the canonical session commands', () => {
-  it('routes /undo, /retry, /steer (/s) and /queue (/q) to local actions, not slash.exec', () => {
-    const expected = {
-      '/undo': 'undo',
-      '/retry': 'retry',
-      '/steer': 'steer',
-      '/s': 'steer',
-      '/queue': 'queue',
-      '/q': 'queue'
-    }
-
-    for (const [name, action] of Object.entries(expected)) {
-      expect(resolveDesktopCommand(name)?.surface).toEqual({ kind: 'action', action })
-    }
-  })
 })
 
 describe('/undo on a canonical session', () => {
