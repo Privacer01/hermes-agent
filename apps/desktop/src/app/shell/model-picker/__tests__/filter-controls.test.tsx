@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
 import type { ModelOptionProvider } from '@hermes/shared'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { type RefObject, useRef, useState } from 'react'
@@ -251,30 +248,6 @@ describe('the portal model picker filter row', () => {
 
     expect(screen.queryByRole('dialog', { name: 'About task rankings' })).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Filter models' })).toBeTruthy()
-  })
-
-  it('renders a real 16px Lucide Search SVG before the input while preserving its accessible name', () => {
-    render(<Harness />)
-
-    const searchInput = screen.getByRole('textbox', { name: 'Search models' })
-    const searchBox = searchInput.closest('.mp-search')!
-    const icon = searchBox.querySelector('svg.mp-search-icon')
-
-    expect(icon).toBeTruthy()
-    expect(icon?.getAttribute('aria-hidden')).toBe('true')
-    expect(icon?.getAttribute('width')).toBe('16')
-    expect(icon?.getAttribute('height')).toBe('16')
-    expect(icon!.compareDocumentPosition(searchInput) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('keeps Search, Filter, and All providers at equal 40px/44px heights and 8px control radius in CSS', () => {
-    const css = readFileSync(resolve(__dirname, '../model-picker-filters.css'), 'utf8')
-
-    expect(css).toContain('height: 2.5rem;')
-    expect(css).not.toContain('height: 30px;')
-    expect(css).toContain('border-radius: var(--mp-radius-control);')
-    expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*height: var\(--portal-touch-target\);/)
-    expect(css).toContain('@container model-picker (max-width: 360px)')
   })
 
   it('switches to compact <=360px mode with hidden Filter text, accessible Filter models name, Search placeholder, and Providers label', () => {

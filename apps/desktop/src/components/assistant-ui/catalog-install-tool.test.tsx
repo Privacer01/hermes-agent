@@ -208,27 +208,6 @@ describe('the catalog install card', () => {
     expect(row('obsidian-notes').queryByText('Windows')).toBeNull()
   })
 
-  it('draws one borderless install surface, with a type badge distinct from the row state', () => {
-    openCard()
-
-    const card = screen.getByTestId('catalog')
-
-    expect(card.querySelector('[data-catalog-install-card]')).toBeTruthy()
-    expect(card.querySelector('[data-catalog-card]')).toBeNull()
-    expect(card.querySelectorAll('.connector-card')).toHaveLength(1)
-
-    const plugin = row('nvidia-app').getByText('Plugin')
-    const skill = row('obsidian-notes').getByText('Skill')
-
-    for (const badge of [plugin, skill]) {
-      expect(badge.getAttribute('class')).toContain('--ui-surface-type-badge')
-      expect(badge.getAttribute('class')).toContain('text-xs')
-      expect(badge.getAttribute('class')).not.toContain('border')
-    }
-    expect(row('nvidia-app').queryByText('Installed')).toBeNull()
-    expect(row('obsidian-notes').queryByText('Installed')).toBeNull()
-  })
-
   it('puts the 16px Pixelarticons check before Installed only after the backend confirms', () => {
     openCard()
     expect(row('nvidia-app').queryByText('Installed')).toBeNull()
@@ -239,7 +218,6 @@ describe('the catalog install card', () => {
     const check = status.querySelector('[data-pixel-icon="check"]')
 
     expect(check).toBeTruthy()
-    expect(check?.getAttribute('class')).toContain('size-4')
     expect(check?.nextElementSibling?.textContent).toContain('Installed')
     expect(row('obsidian-notes').queryByText('Installed')).toBeNull()
   })

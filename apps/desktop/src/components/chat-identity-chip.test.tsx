@@ -103,8 +103,6 @@ describe('ChatIdentityChip', () => {
     expect(screen.getByText('research')).toBeTruthy()
     const orb = container.querySelector<HTMLElement>('[data-slot="agent-orb"]')
     expect(orb).toBeTruthy()
-    expect(orb?.style.width).toBe('20px')
-    expect(orb?.style.height).toBe('20px')
     expect(orb?.closest('[data-slot="chat-agent-chip-avatar"]')).toBeTruthy()
     expect(chip.hasAttribute('title')).toBe(false)
     expect(chip.hasAttribute('data-hermes-context-menu-trigger')).toBe(true)

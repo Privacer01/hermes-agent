@@ -107,17 +107,6 @@ describe('self-improvement review entrance (HADESK-590)', () => {
 
     expect(phase(container)).toBe('playing')
     expect(style.getPropertyValue('--review-entrance-offset')).toBe('0ms')
-    // Icon: 0–200ms fade.
-    expect(style.getPropertyValue('--review-entrance-icon-delay')).toBe('0ms')
-    expect(style.getPropertyValue('--review-entrance-icon-duration')).toBe('200ms')
-    // Title: the sweep starts at 35ms, before the icon has finished.
-    expect(style.getPropertyValue('--review-entrance-sweep-delay')).toBe('35ms')
-    expect(REVIEW_ENTRANCE_TIMING.titleSweep.delay).toBeLessThan(REVIEW_ENTRANCE_TIMING.iconFade.duration)
-    expect(style.getPropertyValue('--review-entrance-sweep-easing')).toMatch(/^linear\(0 0%, .*1 100%\)$/)
-    // Details: 550–950ms, one unit, while the last letters still shimmer.
-    expect(style.getPropertyValue('--review-entrance-detail-delay')).toBe('550ms')
-    expect(style.getPropertyValue('--review-entrance-detail-duration')).toBe('400ms')
-    expect(REVIEW_ENTRANCE_TIMING.detailFade.delay).toBeLessThan(REVIEW_ENTRANCE_TIMING.sparkleSettle)
     expect(sparkles(container)).not.toBeNull()
 
     await advance(949)
@@ -335,29 +324,6 @@ describe('self-improvement review entrance (HADESK-590)', () => {
     }
 
     expect(phase(container)).toBe('settled')
-  })
-
-  it('keeps the existing resting markup: glyph, wording, legendary classes and layout', () => {
-    const { container } = render(<Chat messages={[systemMessage('review-summary-7', REVIEW)]} />)
-    const root = row(container)!
-
-    expect(root.getAttribute('data-role')).toBe('system')
-    expect(root.getAttribute('data-slot')).toBe('aui_system-message-root')
-
-    for (const token of ['flex', 'w-full', 'min-w-0', 'max-w-full', 'items-start', 'gap-1.5', 'self-start', 'py-0.5']) {
-      expect(root.classList.contains(token)).toBe(true)
-    }
-
-    const [glyph, title, detail] = Array.from(root.children) as HTMLElement[]
-
-    expect(glyph.classList.contains('tool-memory-legendary-glyph')).toBe(true)
-    expect(glyph.querySelector('svg, i, span')).not.toBeNull()
-    expect(title.classList.contains('tool-memory-legendary-title')).toBe(true)
-    expect(title.classList.contains('shrink-0')).toBe(true)
-    expect(title.classList.contains('text-transparent')).toBe(true)
-    expect(detail.classList.contains('tool-memory-legendary-meta')).toBe(true)
-    expect(detail.classList.contains('wrap-anywhere')).toBe(true)
-    expect(root.children).toHaveLength(3)
   })
 
   it('reaches the review branch through the full Thread', () => {

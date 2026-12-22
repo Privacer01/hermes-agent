@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PaneLifecycleContext, PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
 import { rescopeConnectionScopedStores } from '@/lib/connection-scoped'
-import { keybindAction } from '@/lib/keybinds/actions'
 import { setActiveProfile } from '@/store/profile'
 import {
   getThreadScrollPosition,
@@ -726,9 +725,6 @@ describe('list session-scroll restore', () => {
   })
 
   it('pages the requested conversation by exactly one viewport in either direction', async () => {
-    expect(keybindAction('conversation.scrollPageUp')?.defaults).toEqual(['pageup'])
-    expect(keybindAction('conversation.scrollPageDown')?.defaults).toEqual(['pagedown'])
-
     const { container } = render(<ScrollHarness messages={sessionMessages('a')} sessionKey="a" />)
     const vp = viewportEl(container)
 

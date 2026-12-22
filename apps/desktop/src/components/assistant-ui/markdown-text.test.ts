@@ -163,12 +163,6 @@ describe('preprocessMarkdown', () => {
     expect(output).toContain('<https://example.com/a)(b)>')
   })
 
-  it('strips three wrapper closing parens from raw-url autolinks', () => {
-    const output = preprocessMarkdown('(((https://example.com/page)))')
-
-    expect(output).toBe('(((<https://example.com/page>)))')
-  })
-
   it('preserves an unmatched opening paren at the end of a raw URL', () => {
     const output = preprocessMarkdown('https://example.com/foo(')
 

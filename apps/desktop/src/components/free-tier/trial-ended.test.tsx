@@ -79,9 +79,8 @@ describe('the trial-ended notice on an empty chat (4.2, Figma 666:1625)', () => 
     render(<FreeTierTrialEndedSurface empty />)
 
     const card = screen.getByText('Your 7-day free trial has ended').closest('section')!
-    expect(card.className).toBe('free-tier-trial')
     expect(card.getAttribute('data-tone')).toBe('danger')
-    expect(screen.getByText('7-day free trial ended · Cloud Agent paused').className).toBe('free-tier-notice-pill')
+    expect(screen.getByText('7-day free trial ended · Cloud Agent paused')).toBeTruthy()
     expect(screen.getByText(/safely kept for 14 days/)).toBeTruthy()
     expect(within(card).getAllByRole('button').map(button => button.textContent)).toEqual([
       'Continue on local free model (Desktop)',

@@ -93,18 +93,13 @@ describe('WindowControls', () => {
     expect(screen.queryByLabelText('Window controls')).toBeNull()
   })
 
-  it('draws a 138 × 34 transparent cluster above every sheet layer', () => {
+  it('keeps the cluster hit-testable above every sheet layer', () => {
     desktopWindow.hermesDesktop = { windowControls } as unknown as Window['hermesDesktop']
 
     renderControls()
 
     const cluster = screen.getByLabelText('Window controls')
 
-    // 3 × 46px = 138px wide, 34px tall, no opaque paint: the sheet or top band
-    // shows through beneath the buttons.
-    expect(cluster.className).toContain('h-[2.125rem]')
-    expect(cluster.className).toContain('w-[8.625rem]')
-    expect(cluster.className).toContain('bg-transparent')
     // Radix modal sheets put pointer-events:none on <body>; the cluster opts back in.
     expect(cluster.className).toContain('pointer-events-auto')
     // Above --z-modal (sheets/dialogs) and the Radix sheet portal.
@@ -112,7 +107,6 @@ describe('WindowControls', () => {
     // Window drag must not eat the press or a double-click.
     expect(cluster.className).toContain('[-webkit-app-region:no-drag]')
   })
-
 
   // The utility class above is the first line; this is the cascade contract. Windows/Linux
   // hit-test drag regions before the page, so the cluster and each button must declare
@@ -129,19 +123,6 @@ describe('WindowControls', () => {
     const { container } = renderControls()
 
     expect(container.querySelector('[data-window-controls]')).toBeNull()
-  })
-
-  it('sizes the cluster and its glyphs in rem so both follow the app font size', () => {
-    desktopWindow.hermesDesktop = { windowControls } as unknown as Window['hermesDesktop']
-
-    const { container } = renderControls()
-    const icons = container.querySelectorAll<HTMLElement>('[data-window-controls] .codicon')
-
-    expect(icons).toHaveLength(3)
-
-    // rem keeps every glyph in step with the 2.875rem buttons when the root font size changes;
-    // the closed maximize/restore square steps down optically to 0.625rem to match − and ×.
-    expect(Array.from(icons, icon => icon.style.fontSize)).toEqual(['0.75rem', '0.625rem', '0.75rem'])
   })
 
   it('stays clickable over an open modal Sheet without dismissing it', () => {

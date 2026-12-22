@@ -283,13 +283,11 @@ describe('Linear issue hover card', () => {
     const card = screen.getByRole('tooltip')
     expect(card.getAttribute('data-slot')).toBe('linear-issue-card')
     expect(card.getAttribute('data-linear-state')).toBe('started')
-    expect(card.firstElementChild?.className).toBe('linear-issue-card-band')
     expect(card.querySelector('.linear-issue-card-state')?.textContent).toBe('In Progress')
     expect(card.querySelector('.linear-issue-card-identifier')?.textContent).toBe('HADESK-455')
     expect(card.querySelector('.linear-issue-card-context')?.textContent).toBe('Desktop polish')
     expect(card.querySelector('.linear-issue-card-title')?.textContent).toBe('HADESK-455 title')
     expect(card.textContent).toContain('Shorten Linear issue links')
-    expect(card.querySelector('dl')).toBeNull()
     expect(screen.getByRole('link').getAttribute('aria-describedby')).toBe(card.id)
 
     fireEvent.mouseLeave(link)

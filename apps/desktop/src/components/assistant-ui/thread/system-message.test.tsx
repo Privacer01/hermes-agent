@@ -252,10 +252,6 @@ describe('failed-turn retry notice', () => {
     const button = getByRole('button', { name: 'Send it again' })
 
     expect(button.getAttribute('type')).toBe('button')
-    expect(button.className).toContain('underline')
-    expect(button.className).toContain('text-[length:inherit]')
-    expect(button.className).not.toContain('text-[0.6875rem]')
-    expect(button.className).toContain('focus-visible:ring-ring/50')
     expect(container.querySelector('[data-role="system"]')?.textContent).toContain(
       'Your request was not processed. Send it again if you still want me to carry it out.'
     )

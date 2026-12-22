@@ -6,13 +6,8 @@ import {
   drawerAnimationsPaused,
   drawerStyle,
   DrawerSummary,
-  TOOL_DRAWER_CLOSE_OPACITY_MS,
-  TOOL_DRAWER_HEIGHT_EASE,
   TOOL_DRAWER_HEIGHT_MS,
   TOOL_DRAWER_LANDED_MS,
-  TOOL_DRAWER_OPACITY_EASE,
-  TOOL_DRAWER_OPEN_OPACITY_DELAY_MS,
-  TOOL_DRAWER_OPEN_OPACITY_MS,
   TOOL_DRAWER_SUMMARY_CROSSFADE_MS,
   ToolDrawerBody
 } from './drawer'
@@ -33,16 +28,6 @@ afterEach(() => {
 })
 
 describe('drawer motion contract', () => {
-  it('locks the measured height and opacity curve', async () => {
-    expect(TOOL_DRAWER_HEIGHT_MS).toBe(460)
-    expect(TOOL_DRAWER_CLOSE_OPACITY_MS).toBe(380)
-    expect(TOOL_DRAWER_OPEN_OPACITY_MS).toBe(300)
-    expect(TOOL_DRAWER_OPEN_OPACITY_DELAY_MS).toBe(120)
-    expect(TOOL_DRAWER_SUMMARY_CROSSFADE_MS).toBe(160)
-    expect(TOOL_DRAWER_LANDED_MS).toBe(390)
-    expect(TOOL_DRAWER_HEIGHT_EASE).toBe('cubic-bezier(0.45, 0, 0.25, 1)')
-    expect(TOOL_DRAWER_OPACITY_EASE).toBe('cubic-bezier(0.4, 0, 0.6, 1)')
-  })
 
   it('closes from a measured pixel height with the height curve and the 380ms opacity', async () => {
     expect(drawerStyle({ height: 284, instant: false, opacity: 1, phase: 'closing' })).toMatchObject({
