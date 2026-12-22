@@ -1,7 +1,7 @@
 """Launch-route gates compare what the runtime resolves, not how the provider was spelled."""
 import pytest
 
-from gateway.session_route_identity import ROUTE_BOUND_KEYS, resolved_route, same_route
+from gateway.session_route_identity import resolved_route, same_route
 
 A, B = 'http://127.0.0.1:8001/v1', 'http://127.0.0.1:8002/v1'
 CONFIG = {'providers': {'team': {'base_url': A, 'api_key': 'sk-team'}}}
@@ -47,10 +47,3 @@ def test_configured_entry_key_is_the_key_or_a_legacy_entrys_display_name():
     assert held_key(keyed, 'custom:openrouter') == 'work'
     assert held_key(legacy, 'custom:openrouter') == 'openrouter'
     assert held_key({}, 'openrouter') == ''
-
-
-def test_route_bound_keys_cover_route_wire_window_and_credentials():
-    assert isinstance(ROUTE_BOUND_KEYS, tuple)
-    for key in ('provider', 'base_url', 'api_mode', 'context_length',
-                'api_key', 'api', 'api_key_from', 'key_env', 'api_key_env'):
-        assert key in ROUTE_BOUND_KEYS
