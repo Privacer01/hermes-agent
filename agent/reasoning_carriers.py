@@ -88,19 +88,34 @@ def route_google_thought(delta: Any, content: Any, reasoning: Any) -> tuple[str,
     return text, reasoning
 
 
+def _replay_reasoning(message: Any) -> tuple[str, str]:
+    """``(field, text)`` of a completed message's readable reasoning, as the live stream reads a delta's."""
+    extra = getattr(message, "model_extra", None)
+    for name in ("reasoning_content", "reasoning"):
+        value = getattr(message, name, None)
+        if value is None and isinstance(extra, dict):
+            value = extra.get(name)
+        if isinstance(value, str) and value:
+            return name, value
+    return "reasoning_content", ""
+
+
 def replay_message_parts(message: Any) -> tuple[str, str]:
-    """Keep completed text blocks separated as in history; route Google thoughts as live deltas."""
-    reasoning = getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None)
-    if reasoning is None and isinstance(getattr(message, "model_extra", None), dict):
-        reasoning = message.model_extra.get("reasoning_content") or message.model_extra.get("reasoning")
-    reasoning = reasoning if isinstance(reasoning, str) else ""
+    """``(visible text, reasoning)`` a completed reply replays as deltas. Text is decoded exactly as final
+    intake stores the answer (``coerce_content_text``), so the replay never shows text history lacks. A Google
+    thought-flagged reply is moved IN PLACE onto the message's reasoning field (after its own reasoning) with
+    ``content`` cleared, as the live stream files it, so the thought never becomes the answer or history."""
+    from agent.turn_response_intake import coerce_content_text
+
+    name, reasoning = _replay_reasoning(message)
     content = getattr(message, "content", None)
-    if not isinstance(content, (str, list)):
+    # Do not stream arbitrary objects via the intake decoder's JSON/str fallback.
+    text = coerce_content_text(content) if isinstance(content, (str, list)) else ""
+    if text and is_google_thought_delta(message):
+        reasoning += text
+        setattr(message, name, reasoning)
+        message.content = None
         return "", reasoning
-    text, reasoning = route_google_thought(message, content, reasoning)
-    if text and isinstance(content, list):
-        from session_rules.turns import flatten_message_text
-        text = flatten_message_text(content)
     return text, reasoning
 
 

@@ -516,11 +516,12 @@ def _thought_reply(content, *, thought=True, reasoning=None):
     return ns(choices=[ns(finish_reason="stop", message=message)])
 
 
-@pytest.mark.parametrize("content", [[{"type": "text", "text": "internal "}, {"type": "text", "text": "plan"}],
-                                     "internal plan"])
+@pytest.mark.parametrize("content, thought", [
+    ([{"type": "text", "text": "internal"}, {"type": "text", "text": "plan"}], "internal\nplan"),  # intake's decoder
+    ("internal plan", "internal plan")])
 @pytest.mark.parametrize("reasoning", [None, "explicit; "])
 def test_replayed_google_thought_content_routes_to_reasoning_like_the_live_stream(tmp_path, monkeypatch,
-                                                                                content, reasoning):
+                                                                                content, thought, reasoning):
     """A Google/Vertex thought-flagged reply replays as reasoning (joined after any explicit reasoning),
     never as visible text, the same as the live stream's ``route_google_thought``."""
     from agent.chat_completion_helpers import _StreamingCall
@@ -534,9 +535,11 @@ def test_replayed_google_thought_content_routes_to_reasoning_like_the_live_strea
         call.agent = agent
         monkeypatch.setattr(call, "_fire_first_delta", lambda: None)
         timing = api_timing_start(agent)
-        call._replay_final_response(_thought_reply(content, reasoning=reasoning))
+        reply = _thought_reply(content, reasoning=reasoning)
+        call._replay_final_response(reply)
         assert deltas == []
-        assert "".join(thoughts) == (reasoning or "") + "internal plan"
+        assert "".join(thoughts) == (reasoning or "") + thought
+        assert (reply.choices[0].message.content, reply.choices[0].message.reasoning_content) == (None, "".join(thoughts))
         assert timing.get("first_kind") != "text", timing
     finally:
         agent.close()
