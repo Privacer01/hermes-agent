@@ -146,6 +146,18 @@ describe('@ folder navigation', () => {
     expect(composerPlainText(editor)).toBe('@apps/')
   })
 
+  it('leaves Backspace alone when there is no path to climb', () => {
+    const { result } = setup('@apps')
+
+    let handled = true
+    act(() => {
+      handled = result.current.ascendTriggerPath()
+    })
+
+    // No `/` in the query — normal character deletion must still happen.
+    expect(handled).toBe(false)
+  })
+
   it('preserves text typed before the mention', () => {
     const { editor, result } = setup('look at @app')
 
