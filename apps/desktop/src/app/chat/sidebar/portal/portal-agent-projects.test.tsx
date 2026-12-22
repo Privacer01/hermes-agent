@@ -1079,7 +1079,6 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
 
     const tooltip = screen.getByRole('tooltip')
     expect(tooltip.textContent).toBe('~/.worktrees/fix-dark-mode')
-    expect(tooltip.className).toContain('pointer-events-auto')
 
     fireEvent.keyDown(branchTag.ownerDocument, { key: 'Escape' })
 

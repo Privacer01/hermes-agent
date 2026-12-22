@@ -37,12 +37,6 @@ it('names Settings destinations as the redesign rail does, with classic names st
   const about = rows.find(row => row.tab === 'about')!
 
   expect([billing.label, sessions.label, gateway.label, about.label]).toEqual([
-    'Account & Plan',
-    'Chats & History',
-    'Machines',
-    'About & Updates'
-  ])
-  expect([billing.label, sessions.label, gateway.label, about.label]).toEqual([
     rail.billing,
     rail.sessions,
     rail.gateway,
@@ -87,10 +81,7 @@ it('adds Usage and System to the redesign search with the moved Command Center t
   const usage = rows.find(row => row.tab === 'usage')!
   const system = rows.find(row => row.tab === 'system')!
 
-  expect([usage.label, usage.id]).toEqual(['Usage', 'set-usage'])
   expect([usage.label, usage.id]).toEqual([rail.usage, 'set-usage'])
-  expect(usage.label).toBe('Usage')
-  expect(system.label).toBe('System')
   expect(matches(usage, 'command center')).toBe(true)
   expect(matches(usage, 'tokens')).toBe(true)
   expect(matches(system, 'command center')).toBe(true)

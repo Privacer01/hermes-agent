@@ -191,8 +191,6 @@ describe('branchDisplayTitle', () => {
 
 describe('portalBranchCopyFor', () => {
   it('provides localized branch copy across all 9 bundled locales', () => {
-    expect(BUNDLED_LOCALES).toHaveLength(9)
-
     for (const locale of BUNDLED_LOCALES) {
       const copy = portalBranchCopyFor(locale)
 

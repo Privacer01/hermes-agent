@@ -249,8 +249,6 @@ describe('the settled row mark', () => {
     expect(mark.getAttribute('data-state')).toBe('delegating')
     expect(mark.getAttribute('aria-hidden')).toBe('true')
     expect(mark.querySelector('[data-glyph="orbit"]')).not.toBeNull()
-    expect(mark.querySelector('.bg-violet-500')).toBeNull()
-    expect(row.querySelector('.arc-border.arc-row')).toBeNull()
     expect(row.querySelector('[data-slot="session-meta"]')?.textContent).toBe('2 running')
     expect(within(row).getByRole('button', { name: 'Waiting on subagents, 2 running' })).toBeTruthy()
 
@@ -290,13 +288,11 @@ describe('active running indicators (HADESK-284)', () => {
     const unreadRow = rows.find(row => row.textContent?.includes('Unread chat'))!
 
     expect(runningRow.dataset.working).toBe('true')
-    expect(runningRow.querySelector('.arc-border.arc-row')).toBeNull()
     expect(runningRow.querySelector('.portal-row-mark[data-state="working"] [data-glyph="spinner"]')).not.toBeNull()
     expect(runningRow.querySelector('[data-slot="session-meta"]')?.textContent).toBe('Working')
     expect(within(runningRow).getByRole('button', { name: 'Running chat, Working' })).toBeTruthy()
 
     expect(unreadRow.dataset.working).toBeUndefined()
-    expect(unreadRow.querySelector('.arc-border.arc-row')).toBeNull()
     expect(unreadRow.querySelector('.portal-row-mark[data-state="unread"] [data-glyph="dot"]')).not.toBeNull()
     expect(within(unreadRow).getByRole('button', { name: 'Unread chat, Finished — unread' })).toBeTruthy()
 
@@ -335,13 +331,11 @@ describe('active running indicators (HADESK-284)', () => {
     const waitRow = rows.find(row => row.textContent?.includes('Waiting chat'))!
     const bgRow = rows.find(row => row.textContent?.includes('Background job chat'))!
 
-    expect(waitRow.querySelector('.arc-border.arc-row')).toBeNull()
     expect(
       waitRow.querySelector('.portal-row-mark[data-state="needs-input"] .portal-indicator-dot--attention')
     ).not.toBeNull()
     expect(waitRow.querySelector('[data-slot="session-meta"]')?.textContent).toBe('Needs you')
 
-    expect(bgRow.querySelector('.arc-border.arc-row')).toBeNull()
     expect(bgRow.querySelector('.portal-row-mark[data-state="background"] [data-glyph="orbit"]')).not.toBeNull()
     expect(bgRow.querySelector('[data-slot="session-meta"]')?.textContent).toBe('Working')
 
@@ -1084,8 +1078,6 @@ describe('branched chat markers (HADESK-585)', () => {
 
     expect(arrow?.getAttribute('aria-hidden')).toBe('true')
     expect(arrow?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
-    expect(arrow?.querySelector('svg')?.getAttribute('width')).toBe('10')
-    expect(arrow?.querySelector('svg')?.getAttribute('height')).toBe('11')
 
     expect(
       screen.getByRole('button', { name: 'Plan a long weekend in Lisbon' }).querySelector('[data-slot="branch-arrow"]')

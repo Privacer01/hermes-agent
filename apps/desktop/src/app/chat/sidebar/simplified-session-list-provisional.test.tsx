@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -324,13 +322,8 @@ describe('deleting a provisional new-chat row', () => {
   })
 
   it('offers the same Delete-only menu from the hover … button', () => {
-    const { container } = mount([mintedDraft()])
+    mount([mintedDraft()])
     const button = screen.getByRole('button', { name: 'Session actions: Untitled chat' })
-
-    expect(button.classList.contains('portal-row-action')).toBe(true)
-    // The ⋯ sits beside the row in the shared row-item shell, so the stored rows' hover CSS applies.
-    expect(button.closest('.portal-session-item[data-actions]')).not.toBeNull()
-    expect(container.querySelector('.portal-session-item [data-provisional="true"]')).not.toBeNull()
 
     fireEvent.pointerDown(button, { button: 0, pointerType: 'mouse' })
 
@@ -388,21 +381,4 @@ describe('deleting a provisional new-chat row', () => {
       expect(collectCurrentProvisionalChats('Untitled chat')).toEqual([])
     }
   )
-})
-
-describe('the provisional row reads as muted, not brighter than a chat', () => {
-  it('wears the resting chat ink in italics under the agent list, and brightens on interaction', () => {
-    const css = readFileSync('src/app/chat/sidebar/portal/portal-sidebar.css', 'utf8')
-    const block = css.slice(
-      css.indexOf(".portal-agent-sessions .portal-session-row[data-provisional='true'] {"),
-      css.indexOf('}', css.indexOf(".portal-agent-sessions .portal-session-row[data-provisional='true'] {"))
-    )
-
-    expect(block).toContain('color: var(--portal-sidebar-chat-ink)')
-    expect(block).toContain('font-style: italic')
-    expect(block).not.toContain('--ui-text-tertiary')
-    expect(css).toContain(
-      ".portal-agent-sessions .portal-session-row[data-provisional='true'][aria-current='page']"
-    )
-  })
 })

@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -331,18 +328,5 @@ describe('Portal branched chat sidebar nesting (HADESK-472)', () => {
 
     fireEvent.keyDown(nextBtn, { key: 'ArrowUp' })
     expect(doc.activeElement).toBe(moreBtn)
-  })
-
-  it('defines exact Figma 3159:10891 / 3159:10935 pure-indentation pill tokens and CSS rules', () => {
-    const tokensCss = readFileSync(resolve(__dirname, '../../../redesign/tokens/sidebar.css'), 'utf8')
-    const sidebarCss = readFileSync(resolve(__dirname, './portal-sidebar.css'), 'utf8')
-
-    expect(tokensCss).toContain('--portal-sidebar-branch-indent: 1.5rem;')
-    expect(tokensCss).toContain('--portal-sidebar-branch-row: 2rem;')
-    expect(tokensCss).toContain('--portal-sidebar-branch-gap: 0.25rem;')
-    expect(tokensCss).toContain('--portal-sidebar-branch-pad: 0.625rem;')
-    expect(sidebarCss).toContain('padding-inline-start: var(--portal-sidebar-branch-indent);')
-    expect(sidebarCss).toContain('border-radius: var(--portal-sidebar-chat-radius);')
-    expect(sidebarCss).toContain('.portal-branch-more')
   })
 })

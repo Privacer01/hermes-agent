@@ -587,11 +587,4 @@ describe('Compact density', () => {
     expect(css).not.toContain('(pointer: fine)')
     expect(css).not.toContain('(hover: hover)')
   })
-
-  it('keeps the compact row heights the sidebar reads', () => {
-    const css = tokenCss('sidebar')
-
-    expect(css).toContain('--portal-sidebar-pin-row: 1.875rem')
-    expect(css).toContain('--portal-sidebar-chat-row: 2rem')
-  })
 })

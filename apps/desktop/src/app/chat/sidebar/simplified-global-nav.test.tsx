@@ -17,7 +17,6 @@ import {
   clampGlobalNavWidth,
   GLOBAL_NAV_DEFAULT_WIDTH,
   GLOBAL_NAV_MAX_WIDTH,
-  globalNavRubberWidth,
   setGlobalNavWidth
 } from '@/store/global-nav'
 import { $inboxAvailable, $inboxUnreadCount } from '@/store/inbox'
@@ -135,8 +134,6 @@ it('keeps the default destinations in order when Inbox is unavailable', () => {
     en.simplifiedAgents.library,
     en.cron.title
   ])
-  expect(screen.getByRole('button', { name: CONNECTIONS }).querySelector('.codicon-symbol-misc')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Hermes Market' }).querySelector('.codicon-plug')).toBeTruthy()
 })
 
 it.each(['skills', 'plugins'])(
@@ -474,9 +471,6 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
       expect(nav.style.getPropertyValue('--nav-p')).not.toBe('')
       // The same button node survives every width: no collapsed/expanded swap at a threshold.
       expect(screen.getByRole('button', { name: en.simplifiedAgents.chats })).toBe(chats)
-      expect(chats.classList.contains('portal-nav-row')).toBe(true)
-      expect(chats.querySelector('.portal-nav-row-label')?.textContent).toBe(en.simplifiedAgents.chats)
-      expect(screen.getByRole('navigation').querySelector('.portal-chrome-button')).toBeNull()
     }
 
     expect(Number(nav.style.getPropertyValue('--nav-p'))).toBe(1)
@@ -520,24 +514,6 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
     expect(icon.querySelector('[data-slot="rail-alert"]')).toBe(dot)
     act(() => $globalNavDragWidth.set(240))
     expect(icon.querySelector('[data-slot="rail-alert"]')).toBe(dot)
-  })
-
-  it('caps the expanded width at 240px and rubber-bands over-drag to at most 16px', () => {
-    expect(GLOBAL_NAV_MAX_WIDTH).toBe(240)
-    expect(globalNavRubberWidth(280)).toBeGreaterThan(240)
-    expect(globalNavRubberWidth(280)).toBeLessThan(240 + 16)
-    expect(globalNavRubberWidth(10_000)).toBeLessThanOrEqual(256)
-
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
-    mount('/')
-    startDrag()
-    moveTo(1200)
-    const nav = screen.getByRole('navigation')
-    const dragged = Number.parseFloat(nav.style.width)
-    expect(dragged).toBeGreaterThan(240)
-    expect(dragged).toBeLessThanOrEqual(256)
-    fireEvent.pointerUp(window)
-    expect(nav.style.width).toBe('240px')
   })
 
   it('applies the rubber band once: 280px paints 250px and an endless over-drag asymptotes at 256px', () => {

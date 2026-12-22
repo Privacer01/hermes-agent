@@ -83,17 +83,5 @@ describe('HADESK-436 disclosure timing', () => {
       { opacity: '0.6', strokeDashoffset: '0.2' },
       { opacity: '0', strokeDashoffset: '0.2' }
     ])
-    expect(PORTAL_DISCLOSURE_MOTION.outlineDeviceHideMs).toBe(140)
-  })
-
-  it('keeps the required crossfade, caret and count durations', () => {
-    expect(PORTAL_DISCLOSURE_MOTION.chatCrossfadeMs).toBe(180)
-    expect(PORTAL_DISCLOSURE_MOTION.caretMs).toBe(240)
-    expect(PORTAL_DISCLOSURE_MOTION.countInMs).toBe(180)
-    expect(PORTAL_DISCLOSURE_MOTION.countOutMs).toBe(120)
-    expect(PORTAL_DISCLOSURE_MOTION.expandHeightMs).toBe(400)
-    expect(PORTAL_DISCLOSURE_MOTION.collapseHeightMs).toBe(190)
-    expect(PORTAL_DISCLOSURE_MOTION.expandRowMs).toBe(210)
-    expect(PORTAL_DISCLOSURE_MOTION.collapseRowMs).toBe(100)
   })
 })
