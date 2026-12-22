@@ -22,8 +22,7 @@ These tests pin the production guard's reuse decision across:
 
 All tests drive the REAL production helper (``_refresh_agent_cache_message_count``)
 against a REAL store and exercise the cache-hit guard's logic with the
-REAL cache lock, mirroring the structure used by
-``TestAgentCacheMessageCountRebaseline``.
+REAL cache lock.
 """
 
 import threading

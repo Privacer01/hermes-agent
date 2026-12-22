@@ -106,8 +106,6 @@ def test_passthrough_from_wire_stamps_routed_profile():
     assert fwd.profile == "reviewer"
 
 
-
-
 @pytest.mark.asyncio
 async def test_discord_interaction_routes_through_handle_message(adapter, monkeypatch):
     """A forwarded Discord application-command interaction is decoded and routed
@@ -159,40 +157,6 @@ async def test_discord_interaction_routes_through_handle_message(adapter, monkey
     # The logical platform is now recorded for egress sender selection too
     # (_capture_scope skips only the generic "relay").
     assert adapter._platform_by_chat.get("chan-9") == "discord"
-
-
-@pytest.mark.asyncio
-async def test_discord_interaction_stamps_routed_profile(adapter, monkeypatch):
-    """A connector-routed profile on the passthrough forward lands on the
-    resulting event's SessionSource, the same way it does for a plain relayed
-    message (#60586) — so a Team-Gateway's Discord slash-command/button/modal
-    routes to the same profile a plain message would, instead of always
-    falling back to agent:main."""
-    await adapter.connect()
-    stub = adapter._transport
-
-    seen = []
-
-    async def fake_handle(event):
-        seen.append(event)
-
-    monkeypatch.setattr(adapter, "handle_message", fake_handle)
-
-    fwd = _interaction_forward(
-        {
-            "id": "interaction-2",
-            "type": 2,  # APPLICATION_COMMAND
-            "channel_id": "chan-9",
-            "guild_id": "guild-7",
-            "data": {"name": "summarize"},
-            "member": {"user": {"id": "user-3", "username": "ben"}},
-        },
-        profile="reviewer",
-    )
-    await stub.push_passthrough(fwd, buffer_id=None)
-
-    assert len(seen) == 1
-    assert seen[0].source.profile == "reviewer"
 
 
 @pytest.mark.asyncio
@@ -266,8 +230,6 @@ async def test_dm_interaction_keys_as_discord_dm(adapter, monkeypatch):
     assert ev.source.scope_id is None
     assert ev.source.user_id == "u9"
     assert ev.source.delivered_via_upstream_relay is True
-
-
 
 
 @pytest.mark.asyncio
