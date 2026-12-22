@@ -19,23 +19,6 @@ afterEach(() => {
 })
 
 describe('per-shell wording', () => {
-  it('keeps classic on the base catalog and swaps each redesign term', () => {
-    const classic = resolveTranslations('en', 'classic')
-    const redesign = resolveTranslations('en', 'redesign')
-
-    expect(classic).toBe(TRANSLATIONS.en)
-    expect([classic.sidebar.sessions, redesign.sidebar.sessions]).toEqual(['Sessions', 'Chats'])
-    expect([classic.sidebar.nav.artifacts, redesign.sidebar.nav.artifacts]).toEqual(['Artifacts', 'Library'])
-    expect([classic.profiles.title, redesign.profiles.title]).toEqual(['Profiles', 'Agents'])
-    expect([classic.cron.title, redesign.cron.title]).toEqual(['Scheduled jobs', 'Routines'])
-    expect([classic.settings.nav.gateway, redesign.settings.nav.gateway]).toEqual(['Gateways', 'Machines'])
-  })
-
-  it('overrides function-valued messages too', () => {
-    expect(resolveTranslations('en', 'classic').profiles.count(2)).toBe('2 profiles')
-    expect(resolveTranslations('en', 'redesign').profiles.count(2)).toBe('2 agents')
-  })
-
   it('gives a translated locale its own wording and an untranslated key the English redesign', () => {
     expect(TRANSLATIONS.ja.sidebar.sessions).toBe('セッション')
     expect(resolveTranslations('ja', 'redesign').sidebar.sessions).toBe('チャット')

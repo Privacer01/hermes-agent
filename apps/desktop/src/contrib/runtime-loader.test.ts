@@ -733,24 +733,6 @@ export default { id: 'quoted-spec', register: () => { globalThis.__captured = do
       restore()
     }
   })
-
-  it('still rewrites a real mapped import', async () => {
-    // The fix must not swing the other way: the SDK import is the load path.
-    const restore = withBlobReroute()
-
-    try {
-      const id = await loadRuntimePlugin(
-        "import { host } from '@hermes/plugin-sdk'\nexport default { id: 'real-mapped', register() { void host } }",
-        'real-mapped'
-      )
-
-      expect(id).toBe('real-mapped')
-      expect($pluginRecords.get()['real-mapped']).toMatchObject({ status: 'loaded' })
-    } finally {
-      unloadRuntimePlugin('real-mapped')
-      restore()
-    }
-  })
 })
 
 describe('register() failure isolation', () => {

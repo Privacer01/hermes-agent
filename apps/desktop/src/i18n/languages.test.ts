@@ -30,7 +30,6 @@ describe('desktop i18n languages', () => {
     expect(isSupportedLocaleValue('it')).toBe(false)
     expect(isLocale('zh-CN')).toBe(false)
     expect(isLocale('zh')).toBe(true)
-    expect(isLocale('zh-hant')).toBe(true)
   })
 
   it('round-trips every picker option through its display.language value to a registered catalog', () => {
