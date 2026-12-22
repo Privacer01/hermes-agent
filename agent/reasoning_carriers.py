@@ -88,6 +88,22 @@ def route_google_thought(delta: Any, content: Any, reasoning: Any) -> tuple[str,
     return text, reasoning
 
 
+def replay_message_parts(message: Any) -> tuple[str, str]:
+    """Keep completed text blocks separated as in history; route Google thoughts as live deltas."""
+    reasoning = getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None)
+    if reasoning is None and isinstance(getattr(message, "model_extra", None), dict):
+        reasoning = message.model_extra.get("reasoning_content") or message.model_extra.get("reasoning")
+    reasoning = reasoning if isinstance(reasoning, str) else ""
+    content = getattr(message, "content", None)
+    if not isinstance(content, (str, list)):
+        return "", reasoning
+    text, reasoning = route_google_thought(message, content, reasoning)
+    if text and isinstance(content, list):
+        from session_rules.turns import flatten_message_text
+        text = flatten_message_text(content)
+    return text, reasoning
+
+
 def carrier_record(assistant_message: Any) -> Optional[dict]:
     """The private ``reasoning_details`` record for one response message, or None when it has no carrier."""
     record: dict[str, Any] = {}

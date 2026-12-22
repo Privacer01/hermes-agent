@@ -3125,13 +3125,11 @@ class _StreamingCall(StreamingWaitMonitor):
         choice = choices[0] if isinstance(choices, (list, tuple)) and choices else None
         message = getattr(choice, "message", None)
         if message is not None:
-            reasoning_text = getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None)
-            if reasoning_text is None and isinstance(getattr(message, "model_extra", None), dict):
-                reasoning_text = message.model_extra.get("reasoning_content") or message.model_extra.get("reasoning")
-            if isinstance(reasoning_text, str) and reasoning_text:
+            from agent.reasoning_carriers import replay_message_parts
+            text, reasoning_text = replay_message_parts(message)
+            if reasoning_text:
                 self._emit_reasoning(reasoning_text)
-            content = getattr(message, "content", None)
-            if isinstance(content, (str, list)) and (text := flatten_message_text(content, sep="")):
+            if text:
                 self._fire_first_delta()
                 self.agent._fire_stream_delta(text)  # not _emit_text: deltas_were_sent stays False here
         if stream_writer_superseded(self.agent):  # a newer attempt owns the sink: fenced like the deltas above

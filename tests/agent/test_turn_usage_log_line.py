@@ -454,7 +454,7 @@ def test_replayed_text_blocks_precede_tool_or_filter(tmp_path, monkeypatch, fini
         timing = api_timing_start(agent)
         call._replay_final_response(SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason=finish)]))
         assert timing.get("first_kind") == "text"
-        assert deltas == ["partial"]
+        assert deltas == ["par\ntial"]
     finally:
         agent.close()
 
@@ -505,5 +505,64 @@ def test_a_superseded_writers_replay_stamps_no_tool_or_refusal(tmp_path, monkeyp
             _StreamingCall._replay_final_response(ns(agent=agent, _emit_reasoning=None, _fire_first_delta=lambda: None),
                                                   reply)
             assert "first_kind" not in timing, timing
+    finally:
+        agent.close()
+
+
+def _thought_reply(content, *, thought=True, reasoning=None):
+    ns = SimpleNamespace
+    extra = {"google": {"thought": True}} if thought else None
+    message = ns(content=content, reasoning_content=reasoning, extra_content=extra, tool_calls=None, refusal=None)
+    return ns(choices=[ns(finish_reason="stop", message=message)])
+
+
+@pytest.mark.parametrize("content", [[{"type": "text", "text": "internal "}, {"type": "text", "text": "plan"}],
+                                     "internal plan"])
+@pytest.mark.parametrize("reasoning", [None, "explicit; "])
+def test_replayed_google_thought_content_routes_to_reasoning_like_the_live_stream(tmp_path, monkeypatch,
+                                                                                content, reasoning):
+    """A Google/Vertex thought-flagged reply replays as reasoning (joined after any explicit reasoning),
+    never as visible text, the same as the live stream's ``route_google_thought``."""
+    from agent.chat_completion_helpers import _StreamingCall
+    from agent.stream_diag import api_timing_start
+    agent = _agent(tmp_path, monkeypatch)
+    try:
+        deltas, thoughts = [], []
+        agent.stream_delta_callback = deltas.append
+        agent.reasoning_callback = thoughts.append
+        call = _StreamingCall.__new__(_StreamingCall)
+        call.agent = agent
+        monkeypatch.setattr(call, "_fire_first_delta", lambda: None)
+        timing = api_timing_start(agent)
+        call._replay_final_response(_thought_reply(content, reasoning=reasoning))
+        assert deltas == []
+        assert "".join(thoughts) == (reasoning or "") + "internal plan"
+        assert timing.get("first_kind") != "text", timing
+    finally:
+        agent.close()
+
+
+def test_replayed_unflagged_list_text_stays_visible_and_superseded_thoughts_are_fenced(tmp_path, monkeypatch):
+    import threading
+    from agent.chat_completion_helpers import _StreamingCall
+    from agent.stream_diag import api_timing_start
+    agent = _agent(tmp_path, monkeypatch)
+    try:
+        deltas, thoughts = [], []
+        agent.stream_delta_callback = deltas.append
+        agent.reasoning_callback = thoughts.append
+        call = _StreamingCall.__new__(_StreamingCall)
+        call.agent = agent
+        monkeypatch.setattr(call, "_fire_first_delta", lambda: None)
+        call._replay_final_response(_thought_reply([{"type": "text", "text": "hi"}], thought=False))
+        assert deltas == ["hi"] and thoughts == []
+        deltas.clear()
+        agent._claim_stream_writer()
+        newer = threading.Thread(target=agent._claim_stream_writer)
+        newer.start()
+        newer.join(5)
+        timing = api_timing_start(agent)
+        call._replay_final_response(_thought_reply([{"type": "text", "text": "secret"}], reasoning="r"))
+        assert deltas == [] and thoughts == [] and "first_kind" not in timing, (deltas, thoughts, timing)
     finally:
         agent.close()
