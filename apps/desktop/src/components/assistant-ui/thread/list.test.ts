@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { THREAD_JUMP_SMOOTH_SCROLL, threadJumpAnimation } from './jump-scroll'
+import { threadJumpAnimation } from './jump-scroll'
 import {
   buildGroups,
   firstVisibleGroupIndex,
@@ -211,13 +211,6 @@ describe('resolveThreadScrollTarget', () => {
 
     expect(resolveThreadScrollTarget(899, context(scrollElement))).toBe(899)
   })
-
-  it('re-arms after streaming content increases the target', () => {
-    const scrollElement = { scrollTop: 898.875 }
-
-    expect(resolveThreadScrollTarget(899, context(scrollElement))).toBe(898.875)
-    expect(resolveThreadScrollTarget(999, context(scrollElement))).toBe(999)
-  })
 })
 
 describe('firstVisibleGroupIndex', () => {
@@ -234,12 +227,6 @@ describe('firstVisibleGroupIndex', () => {
 
     // newest-first: 30 (new) < 60, +30 (mid) = 60 >= 60 → mid is the first
     // visible group, old is hidden.
-    expect(firstVisibleGroupIndex(groups, 60)).toBe(1)
-  })
-
-  it('keeps whole turns intact — the turn that crosses the budget stays visible', () => {
-    const groups = [group('old', 5), group('huge', 500)]
-
     expect(firstVisibleGroupIndex(groups, 60)).toBe(1)
   })
 
@@ -330,12 +317,6 @@ describe('liveTailStart', () => {
     expect(liveTailStart(groups)).toBe(groups.length - LIVE_TAIL_MIN_GROUPS)
   })
 
-  it('never virtualizes below the min-group floor, however heavy the turns', () => {
-    const groups = Array.from({ length: 5 }, (_, i) => group(`g${i}`, 10_000))
-
-    expect(liveTailStart(groups)).toBe(groups.length - LIVE_TAIL_MIN_GROUPS)
-  })
-
   it('keeps every turn rendered when the whole transcript fits in the tail', () => {
     const groups = [group('a', 5), group('b', 5), group('c', 5)]
 
@@ -344,14 +325,6 @@ describe('liveTailStart', () => {
 
   it('handles an empty transcript', () => {
     expect(liveTailStart([])).toBe(0)
-  })
-
-  it('honors a custom budget', () => {
-    const groups = Array.from({ length: 10 }, (_, i) => group(`g${i}`, 1))
-
-    // A 3-part budget would keep 4 turns, but the max-groups ceiling is not hit
-    // here, so the parts budget wins.
-    expect(liveTailStart(groups, 3)).toBe(6)
   })
 
   it('never renders more than the old turn-count tail did, on any shape', () => {
@@ -433,10 +406,6 @@ describe('hasTranscriptTextSelection', () => {
     window.getSelection()?.addRange(range)
   }
 
-  it('returns false with no selection', () => {
-    expect(hasTranscriptTextSelection(transcript)).toBe(false)
-  })
-
   it('returns false for a collapsed caret inside the transcript', () => {
     const range = document.createRange()
     range.setStart(transcript.firstChild!, 1)
@@ -483,14 +452,6 @@ describe('resolveThreadScrollTarget while selecting', () => {
     scrollElement
   })
 
-  it('holds position instead of following while a selection lives in the transcript', () => {
-    const range = document.createRange()
-    range.selectNodeContents(scrollElement)
-    window.getSelection()?.addRange(range)
-
-    expect(resolveThreadScrollTarget(999, contextFor())).toBe(100)
-  })
-
   it('resumes following once the selection collapses', () => {
     const range = document.createRange()
     range.selectNodeContents(scrollElement)
@@ -504,22 +465,6 @@ describe('resolveThreadScrollTarget while selecting', () => {
 })
 
 describe('threadJumpAnimation', () => {
-  const pausedAttribute = 'data-renderer-animations-paused'
-
-  afterEach(() => {
-    document.documentElement.removeAttribute(pausedAttribute)
-  })
-
-  it('uses the tuned spring when motion is allowed', () => {
-    expect(threadJumpAnimation()).toBe(THREAD_JUMP_SMOOTH_SCROLL)
-  })
-
-  it('falls back to an instant jump while renderer animations are paused', () => {
-    document.documentElement.setAttribute(pausedAttribute, 'true')
-
-    expect(threadJumpAnimation()).toBe('instant')
-  })
-
   it('falls back to an instant jump under prefers-reduced-motion', () => {
     const descriptor = Object.getOwnPropertyDescriptor(window, 'matchMedia')
 

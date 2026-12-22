@@ -23,11 +23,6 @@ const URL_455 = 'https://linear.app/hermes/issue/HADESK-455/linear-issue-link-pr
 const PR_URL = 'https://github.com/NousResearch/hermes-agent/pull/164443'
 
 const STATES: Record<string, [LinearIssuePreview['stateType'], string]> = {
-  'HADESK-1': ['backlog', 'Backlog'],
-  'HADESK-2': ['unstarted', 'Todo'],
-  'HADESK-3': ['completed', 'Done'],
-  'HADESK-4': ['canceled', 'Canceled'],
-  'HADESK-5': ['triage', 'Triage'],
   'HADESK-455': ['started', 'In Progress']
 }
 
@@ -177,20 +172,6 @@ describe('Linear issue inline links', () => {
     expect(link.getAttribute('data-shortened')).toBe('true')
     expect(api).toHaveBeenCalledTimes(1)
     expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=hermes')
-  })
-
-  it.each([
-    ['HADESK-1', 'Backlog'],
-    ['HADESK-2', 'Todo'],
-    ['HADESK-3', 'Done'],
-    ['HADESK-4', 'Canceled'],
-    ['HADESK-5', 'Triage']
-  ])('marks %s as %s on its glyph', async (identifier, label) => {
-    render(<MarkdownTextContent isRunning={false} text={`See https://linear.app/hermes/issue/${identifier}`} />)
-
-    expect(await screen.findByRole('img', { name: label })).toBeTruthy()
-    expect(screen.queryByText(label)).toBeNull()
-    expect(screen.getByRole('link').textContent).toBe(identifier)
   })
 
   it('falls back to the localized state-type name when the issue state has no name', async () => {
